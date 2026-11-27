@@ -1,0 +1,102 @@
+erDiagram
+    locations ||--|| land_cover : "locations.location_id = land_cover.location_id"
+    locations ||--o{ weather_observations : "locations.location_id = weather_observations.location_id"
+    locations ||--o{ surface_observations : "locations.location_id = surface_observations.location_id"
+    locations ||--o{ heat_assessments : "locations.location_id = heat_assessments.location_id"
+    locations ||--o{ interventions : "locations.location_id = interventions.location_id"
+
+    weather_observations ||--|| surface_observations : "weather_observations.record_id = surface_observations.record_id"
+    weather_observations ||--|| heat_assessments : "weather_observations.record_id = heat_assessments.record_id"
+    weather_observations ||--|| interventions : "weather_observations.record_id = interventions.record_id"
+
+    locations {
+        VARCHAR_20 location_id PK
+        VARCHAR_120 location_name UK
+        VARCHAR_30 zone_type
+        VARCHAR_50 city
+        VARCHAR_50 state
+        VARCHAR_50 country
+        DECIMAL_9_6 latitude
+        DECIMAL_9_6 longitude
+        SMALLINT elevation_m
+        INT population_density_per_km2
+        INT distance_to_green_space_m
+        INT distance_to_water_m
+        BOOLEAN cooling_infrastructure_present
+        VARCHAR_50 cooling_infrastructure_type
+        DECIMAL_4_1 vulnerable_population_index
+    }
+
+    land_cover {
+        VARCHAR_20 location_id PK, FK
+        VARCHAR_30 zone_type
+        DECIMAL_4_1 base_vegetation_cover_pct
+        DECIMAL_4_1 base_impervious_surface_pct
+        DECIMAL_3_2 base_building_density_index
+        DECIMAL_4_1 base_road_density_km_per_km2
+        DECIMAL_4_1 base_tree_canopy_cover_pct
+        DECIMAL_3_2 surface_albedo
+    }
+
+    weather_observations {
+        VARCHAR_30 record_id PK
+        VARCHAR_20 location_id FK
+        DATETIME observation_datetime
+        DATE observation_date
+        SMALLINT year
+        TINYINT month
+        TINYINT day
+        VARCHAR_20 season
+        DECIMAL_5_2 air_temperature_c
+        DECIMAL_5_2 max_air_temperature_c
+        DECIMAL_5_2 min_air_temperature_c
+        DECIMAL_4_1 relative_humidity_pct
+        DECIMAL_4_2 wind_speed_mps
+        DECIMAL_4_1 wind_direction_deg
+        DECIMAL_6_1 solar_radiation_w_m2
+        DECIMAL_5_1 precipitation_mm
+        DECIMAL_4_1 cloud_cover_pct
+        DECIMAL_6_1 atmospheric_pressure_hpa
+    }
+
+    surface_observations {
+        VARCHAR_30 record_id PK, FK
+        VARCHAR_20 location_id FK
+        DATETIME observation_datetime
+        DECIMAL_5_2 land_surface_temperature_c
+        DECIMAL_5_2 surface_temperature_anomaly_c
+        DECIMAL_4_3 ndvi
+        DECIMAL_4_3 ndbi
+        DECIMAL_4_3 ndwi
+        DECIMAL_4_1 vegetation_cover_pct
+        DECIMAL_4_1 impervious_surface_pct
+        DECIMAL_3_2 building_density_index
+        DECIMAL_4_1 road_density_km_per_km2
+        DECIMAL_4_1 tree_canopy_cover_pct
+        DECIMAL_4_1 shade_availability_pct
+        DECIMAL_3_2 surface_albedo
+    }
+
+    heat_assessments {
+        VARCHAR_30 record_id PK, FK
+        VARCHAR_20 location_id FK
+        DATETIME observation_datetime
+        DECIMAL_4_2 urban_heat_island_intensity_c
+        DECIMAL_4_1 pedestrian_activity_index
+        DECIMAL_4_1 traffic_intensity_index
+        DECIMAL_4_1 built_up_intensity_index
+        DECIMAL_4_1 heat_exposure_index
+        DECIMAL_4_1 vulnerable_population_index
+        VARCHAR_20 heat_risk_category
+    }
+
+    interventions {
+        VARCHAR_30 record_id PK, FK
+        VARCHAR_20 location_id FK
+        DATETIME observation_datetime
+        DECIMAL_4_1 shade_gap_index
+        DECIMAL_4_1 green_cover_deficit_pct
+        DECIMAL_4_1 cooling_priority_score
+        VARCHAR_120 recommended_intervention
+        DECIMAL_4_2 estimated_cooling_potential_c
+    }

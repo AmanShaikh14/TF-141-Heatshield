@@ -1,0 +1,102 @@
+erDiagram
+    LOCATIONS ||--|| LAND_COVER : "defines baseline (1:1)"
+    LOCATIONS ||--o{ WEATHER_OBSERVATIONS : "records (1:N)"
+    LOCATIONS ||--o{ SURFACE_OBSERVATIONS : "senses (1:N)"
+    LOCATIONS ||--o{ HEAT_ASSESSMENTS : "experiences (1:N)"
+    LOCATIONS ||--o{ INTERVENTIONS : "prioritizes (1:N)"
+
+    WEATHER_OBSERVATIONS ||--|| SURFACE_OBSERVATIONS : "co-registers (1:1)"
+    WEATHER_OBSERVATIONS ||--|| HEAT_ASSESSMENTS : "evaluates (1:1)"
+    WEATHER_OBSERVATIONS ||--|| INTERVENTIONS : "triggers (1:1)"
+
+    LOCATIONS {
+        varchar location_id PK "Station Identifier"
+        varchar location_name "Neighborhood Label"
+        varchar zone_type "Morphological Zone"
+        varchar city "Solapur"
+        varchar state "Maharashtra"
+        varchar country "India"
+        decimal latitude "Latitude Coordinate"
+        decimal longitude "Longitude Coordinate"
+        smallint elevation_m "Surface Elevation (m)"
+        int population_density_per_km2 "Ward Population Density"
+        int distance_to_green_space_m "Distance to Green Space"
+        int distance_to_water_m "Distance to Waterbody"
+        boolean cooling_infrastructure_present "Flag"
+        varchar cooling_infrastructure_type "Asset Type"
+        decimal vulnerable_population_index "Social Vulnerability"
+    }
+
+    LAND_COVER {
+        varchar location_id PK, FK "Station Identifier"
+        varchar zone_type "Zone Classification"
+        decimal base_vegetation_cover_pct "Mean Vegetation %"
+        decimal base_impervious_surface_pct "Mean Impervious %"
+        decimal base_building_density_index "Building Density"
+        decimal base_road_density_km_per_km2 "Road Density"
+        decimal base_tree_canopy_cover_pct "Tree Canopy %"
+        decimal surface_albedo "Solar Reflectance"
+    }
+
+    WEATHER_OBSERVATIONS {
+        varchar record_id PK "Observation Identifier"
+        varchar location_id FK "Station Reference"
+        datetime observation_datetime "Observation Timestamp"
+        date observation_date "Calendar Date"
+        smallint year "Year (2021-2025)"
+        tinyint month "Month (1-12)"
+        tinyint day "Day of Month"
+        varchar season "Meteorological Season"
+        decimal air_temperature_c "Ambient Air Temp (°C)"
+        decimal max_air_temperature_c "Max Daily Temp (°C)"
+        decimal min_air_temperature_c "Min Daily Temp (°C)"
+        decimal relative_humidity_pct "Relative Humidity %"
+        decimal wind_speed_mps "Wind Velocity (m/s)"
+        decimal wind_direction_deg "Wind Direction (°)"
+        decimal solar_radiation_w_m2 "Solar Irradiance (W/m²)"
+        decimal precipitation_mm "Rainfall (mm)"
+        decimal cloud_cover_pct "Cloud Cover %"
+        decimal atmospheric_pressure_hpa "Barometric Pressure"
+    }
+
+    SURFACE_OBSERVATIONS {
+        varchar record_id PK, FK "Observation Identifier"
+        varchar location_id FK "Station Reference"
+        datetime observation_datetime "Observation Timestamp"
+        decimal land_surface_temperature_c "Radiative LST (°C)"
+        decimal surface_temperature_anomaly_c "Thermal Anomaly (°C)"
+        decimal ndvi "Vegetation Index"
+        decimal ndbi "Built-Up Index"
+        decimal ndwi "Water Index"
+        decimal vegetation_cover_pct "Dynamic Vegetation %"
+        decimal impervious_surface_pct "Dynamic Impervious %"
+        decimal building_density_index "Morphological Density"
+        decimal road_density_km_per_km2 "Paved Road Density"
+        decimal tree_canopy_cover_pct "Dynamic Canopy %"
+        decimal shade_availability_pct "Shade Cover %"
+        decimal surface_albedo "Surface Reflectance"
+    }
+
+    HEAT_ASSESSMENTS {
+        varchar record_id PK, FK "Observation Identifier"
+        varchar location_id FK "Station Reference"
+        datetime observation_datetime "Observation Timestamp"
+        decimal urban_heat_island_intensity_c "UHI Anomaly (°C)"
+        decimal pedestrian_activity_index "Pedestrian Exposure"
+        decimal traffic_intensity_index "Traffic Volume"
+        decimal built_up_intensity_index "Urban Compactness"
+        decimal heat_exposure_index "Thermal Stress Score"
+        decimal vulnerable_population_index "Demographic Risk"
+        varchar heat_risk_category "Public Health Tier"
+    }
+
+    INTERVENTIONS {
+        varchar record_id PK, FK "Observation Identifier"
+        varchar location_id FK "Station Reference"
+        datetime observation_datetime "Observation Timestamp"
+        decimal shade_gap_index "Shade Shortfall Score"
+        decimal green_cover_deficit_pct "Vegetation Gap %"
+        decimal cooling_priority_score "MCDM Priority Score"
+        varchar recommended_intervention "Actionable Cooling Measure"
+        decimal estimated_cooling_potential_c "Modeled Cooling (°C)"
+    }
