@@ -5,12 +5,29 @@ import TeamMemberCards from '../components/team/TeamMemberCards';
 export default function Team() {
   const workstreams = [
     {
-      id: '01 / FRONTEND',
+      id: '01 / PROJECT LEAD · DBMS & BACKEND',
+      owner: 'Bhavin Shankur (Team Leader)',
+      title: 'Project Leadership, Backend & Database (DBMS)',
+      summary:
+        'Leading HeatShield architecture and execution while structuring 150,000 microclimate records into a resilient relational repository and integrated backend services.',
+      checkColor: 'text-[#0071e3] dark:text-[#2997ff]',
+      responsibilities: [
+        'Overall project leadership, planning & technical decision-making',
+        'End-to-end system integration across database, analytics & UI',
+        'Relational database design, 3NF normalization & schema indices',
+        'Supabase PostgreSQL RLS policies, auth & backend logic',
+        'High-throughput batch ingestion & pipeline synchronization',
+      ],
+      deliverable:
+        'Coordinated platform architecture, relational database layer, and integrated backend services.',
+    },
+    {
+      id: '02 / FRONTEND',
       owner: 'Furqan Bagwan',
       title: 'Frontend Development (FSD-1)',
       summary:
         'Engineering an accessible, research-grade analytical dashboard interface conforming to strict academic readability standards.',
-      checkColor: 'text-[#0071e3] dark:text-[#2997ff]',
+      checkColor: 'text-[#059669] dark:text-[#10b981]',
       responsibilities: [
         'User interface engineering & responsive page layouts',
         'Reusable React components & spatial UI architecture',
@@ -22,7 +39,7 @@ export default function Team() {
         'A cohesive, responsive web interface for the complete HeatShield spatial analytics platform.',
     },
     {
-      id: '02 / EDA & DV',
+      id: '03 / EDA & DV',
       owner: 'Aman Shaikh',
       title: 'Exploratory Data Analysis & Visualization',
       summary:
@@ -37,23 +54,6 @@ export default function Team() {
       ],
       deliverable:
         'Comprehensive empirical analyses, academic chart figures, and interactive research dashboards.',
-    },
-    {
-      id: '03 / DBMS & BACKEND',
-      owner: 'Bhavin Shankur',
-      title: 'Database Management & Backend (DBMS)',
-      summary:
-        'Structuring 150,000 synthetic microclimate spatial records into a performant relational repository with resilient API pipelines.',
-      checkColor: 'text-[#059669] dark:text-[#10b981]',
-      responsibilities: [
-        'Relational database design, normalization & schema indices',
-        'Data integrity constraints, coordinates & spatial partitioning',
-        'Backend query optimization, filtering & REST routing',
-        'High-throughput JSON retrieval for front-facing ledger views',
-        'Simulation pipeline synchronization across project modules',
-      ],
-      deliverable:
-        'A structured data layer and backend services supporting the HeatShield application.',
     },
   ];
 
@@ -285,7 +285,7 @@ export default function Team() {
             <div className="bg-white dark:bg-[#191b20] rounded-[20px] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)] space-y-1 transition-colors">
               <span className="text-[11px] font-medium text-[#86868b] dark:text-[#a5a9b4] uppercase tracking-wider block">Task Force</span>
               <span className="text-[15px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">TF-141</span>
-              <span className="text-[11px] text-[#0071e3] dark:text-[#2997ff] font-medium block">3 Investigators</span>
+              <span className="text-[11px] text-[#0071e3] dark:text-[#2997ff] font-medium block">Lead: Bhavin Shankur</span>
             </div>
             <div className="bg-white dark:bg-[#191b20] rounded-[20px] p-4 border border-black/[0.06] dark:border-white/[0.08] shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)] space-y-1 transition-colors">
               <span className="text-[11px] font-medium text-[#86868b] dark:text-[#a5a9b4] uppercase tracking-wider block">Target Domain</span>

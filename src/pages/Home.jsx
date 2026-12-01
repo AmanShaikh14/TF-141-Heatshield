@@ -538,7 +538,7 @@ export default function Home() {
                 Team TF-141 · MIT Vishwaprayag University Research Initiative
               </h3>
               <p className="text-[14px] text-[#6e6e73] dark:text-[#a5a9b4] leading-relaxed">
-                HeatShield is developed as an academic modeling and computational urban climatology framework. All sensor points, ward boundaries, and temperature records represent synthetic simulated approximations (2021–2025) designed to test urban planning mitigation scenarios, predictive cool corridor routing, and climate adaptation methods.
+                HeatShield is developed as an academic modeling and computational urban climatology framework, led by Project Lead Bhavin Shankur with Team TF-141. All sensor points, ward boundaries, and temperature records represent synthetic simulated approximations (2021–2025) designed to test urban planning mitigation scenarios, predictive cool corridor routing, and climate adaptation methods.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0 font-mono text-[11px]">
@@ -550,6 +550,12 @@ export default function Home() {
                 className="px-4 py-2 rounded-full bg-[#0071e3] dark:bg-[#2997ff] text-white hover:bg-[#0076df] dark:hover:bg-[#58a6ff] text-center font-medium transition-colors shadow-sm"
               >
                 Read Methodology →
+              </Link>
+              <Link
+                to="/team"
+                className="px-4 py-2 rounded-full bg-white dark:bg-[#22252b] text-[#1d1d1f] dark:text-[#f5f5f7] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#0071e3]/40 text-center font-medium transition-colors"
+              >
+                Meet Team TF-141 →
               </Link>
             </div>
           </div>

@@ -415,6 +415,10 @@ export default function SystemArchitecture() {
                 <dd className="mt-1 text-[#1d1d1f] dark:text-[#f5f5f7]">{aboutInfo.teamName}</dd>
               </div>
               <div>
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#86868b] dark:text-[#7a7f8d]">Project Lead</dt>
+                <dd className="mt-1 font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">{aboutInfo.projectLead}</dd>
+              </div>
+              <div>
                 <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#86868b] dark:text-[#7a7f8d]">Study Area</dt>
                 <dd className="mt-1 text-[#1d1d1f] dark:text-[#f5f5f7]">{aboutInfo.studyArea}</dd>
               </div>
@@ -445,17 +449,39 @@ export default function SystemArchitecture() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {teamMembers.map((member) => (
               <div
                 key={member.id}
-                className="rounded-[24px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#191b20] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)]"
+                className={
+                  member.isLead
+                    ? 'md:col-span-2 rounded-[24px] border border-[#0071e3]/25 dark:border-[#2997ff]/30 bg-gradient-to-b from-white to-[#f6f9ff] dark:from-[#191b20] dark:to-[#151923] p-6 shadow-[0_4px_20px_rgba(0,113,227,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)]'
+                    : 'rounded-[24px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#191b20] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)]'
+                }
               >
-                <h3 className="text-[16px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{member.name}</h3>
-                <span className="mt-2 inline-flex w-fit rounded-[980px] bg-[#f5f5f7] dark:bg-[#22252b] px-3 py-1 font-mono text-[11px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
-                  {member.prn}
-                </span>
-                <p className="mt-3 text-[12.5px] text-[#86868b] dark:text-[#a5a9b4] leading-relaxed">{member.role}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {member.isLead && (
+                      <span className="inline-flex items-center rounded-[980px] bg-[#0071e3]/10 dark:bg-[#2997ff]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0071e3] dark:text-[#2997ff]">
+                        {member.badge}
+                      </span>
+                    )}
+                    <h3 className="text-[17px] font-semibold uppercase tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+                      {member.name}
+                    </h3>
+                  </div>
+                  <span className="inline-flex w-fit rounded-[980px] bg-[#f5f5f7] dark:bg-[#22252b] px-3 py-1 font-mono text-[11px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                    PRN: {member.prn}
+                  </span>
+                </div>
+                <p className="mt-2.5 text-[13px] font-medium text-[#1d1d1f] dark:text-[#e5e5ea]">
+                  {member.role}
+                </p>
+                {member.isLead && member.summary && (
+                  <p className="mt-2 text-[12.5px] text-[#6e6e73] dark:text-[#a5a9b4] leading-relaxed max-w-3xl">
+                    {member.summary}
+                  </p>
+                )}
               </div>
             ))}
           </div>

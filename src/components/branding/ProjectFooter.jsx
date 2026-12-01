@@ -101,14 +101,19 @@ export default function ProjectFooter({ className = '' }) {
               Academic Course Work
             </span>
             <div className="text-[13px] text-[#6e6e73] dark:text-[#a5a9b4] space-y-1.5 leading-relaxed">
-              <p>Combined Academic Term Project (TF-141)</p>
+              <p className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                HeatShield · Team TF-141
+              </p>
+              <p className="text-[12px] text-[#6e6e73] dark:text-[#a5a9b4]">
+                Project Lead: <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">Bhavin Shankur</span>
+              </p>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 <span className="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[10px] font-mono text-[#1d1d1f] dark:text-[#f5f5f7]">FSD-1</span>
                 <span className="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[10px] font-mono text-[#1d1d1f] dark:text-[#f5f5f7]">DBMS</span>
                 <span className="px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[10px] font-mono text-[#1d1d1f] dark:text-[#f5f5f7]">EDA &amp; DV</span>
               </div>
-              <p className="pt-2 text-[11px] text-[#86868b] dark:text-[#7a7f8d]">
-                Furqan Bagwan • Aman Shaikh • Bhavin Shankur
+              <p className="pt-1.5 text-[11px] text-[#86868b] dark:text-[#7a7f8d]">
+                Bhavin Shankur • Furqan Bagwan • Aman Shaikh
               </p>
             </div>
           </div>

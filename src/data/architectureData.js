@@ -357,6 +357,7 @@ export const techStack = [
 export const aboutInfo = {
   projectName: 'HeatShield — Urban Heat Exposure Analysis and Cooling Intelligence Platform',
   teamName: 'TF-141',
+  projectLead: 'Bhavin Shankur — Team Leader & Project Lead',
   studyArea: 'Solapur, Maharashtra, India',
   tracks: [
     'Database Management Systems (DBMS)',
@@ -364,7 +365,7 @@ export const aboutInfo = {
     'Full Stack Development (FSD-1)',
   ],
   purpose:
-    'HeatShield is an academic platform designed to explore urban heat exposure patterns using environmental and land-cover information. The project brings together data analysis, database management, and web application development to demonstrate how environmental information can be organised, analysed, and presented.',
+    'HeatShield is an academic platform designed to explore urban heat exposure patterns using environmental and land-cover information. Coordinated under Team TF-141, the project brings together data analysis, database management, and web application development to demonstrate how environmental information can be organised, analysed, and presented.',
   disclosure:
     'Academic Simulation Disclosure — The dataset and associated environmental values are based on a computationally simulated academic model. They are not verified real-world measurements from government agencies or physical sensors.',
 };

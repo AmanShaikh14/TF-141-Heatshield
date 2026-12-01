@@ -46,13 +46,14 @@ The project combines an **Apple-inspired minimalist scientific design system** w
 ### Team Identifier: **TF-141**
 **Institution**: MIT Vishwaprayag University (MIT-VPU), Solapur, Maharashtra, India  
 **Course Track**: Semester III Integrated Project (FSD-1 + DBMS + EDADV)  
+**Project Lead**: **Bhavin Shankur** (`SCFU425014`) — Team Leader & Project Lead  
 **Dedicated Application View**: Accessible at [`/team`](src/pages/Team.jsx)
 
-| Team Member | Student ID | Academic Specialization | Core Deliverables & Architecture |
+| Team Member | PRN | Position & Role | Core Deliverables & Responsibilities |
 |---|---|---|---|
-| **Furqan Bagwan** | `SCFU425004` | **Frontend Development (FSD-1)** | React 18 SPA architecture, Apple-inspired design tokens, component engineering, Leaflet GIS mapping integration, responsive navigation, authentication views, and interactive state management. |
-| **Aman Shaikh** | `SCFU425013` | **Exploratory Data Analysis & Visualization (EDADV)** | Statistical profiling, null-audit, thermal distributions, correlation matrices ($r = -0.31$ for NDVI, $r = +0.37$ for NDBI), diurnal curve modeling, and 10 publication-quality analytical figures (300 DPI). |
-| **Bhavin Shankur** | `SCFU425014` | **Database Management & Backend (DBMS)** | 3NF relational schema specification (PostgreSQL & MySQL), Supabase cloud database architecture, Row Level Security (RLS) policies, B-tree/spatial indexing, and high-performance streaming batch CSV ingestion pipelines. |
+| **Bhavin Shankur** | `SCFU425014` | **Team Leader & Project Lead**<br/>Backend Development & Database Management (DBMS) | Project leadership, technical planning, and team coordination; 3NF relational schema specification (PostgreSQL & MySQL), Supabase cloud database architecture, Row Level Security (RLS) policies, B-tree/spatial indexing, system integration, and streaming batch CSV ingestion pipelines. |
+| **Furqan Bagwan** | `SCFU425004` | **Team Member**<br/>Frontend Development (FSD-1) | React 18 SPA architecture, Apple-inspired design tokens, component engineering, Leaflet GIS mapping integration, responsive navigation, authentication views, and frontend functionality. |
+| **Aman Shaikh** | `SCFU425013` | **Team Member**<br/>Exploratory Data Analysis & Visualization (EDADV) | Statistical profiling, null-audit, thermal distributions, correlation matrices ($r = -0.31$ for NDVI, $r = +0.37$ for NDBI), diurnal curve modeling, and publication-quality analytical figures (300 DPI). |
 
 ---
 
@@ -274,7 +275,7 @@ The routes declared in [`src/App.jsx`](src/App.jsx) are organized into Public Re
 - **Scholarly Citation**: Pre-formatted BibTeX citation block for academic attribution.
 
 ### 6. Team & Work Distribution (`/team`)
-- **Team TF-141 Profiles**: Detailed member cards for Furqan Bagwan, Aman Shaikh, and Bhavin Shankur with student IDs and academic specializations.
+- **Team TF-141 Leadership & Profiles**: Featured Team Leader & Project Lead profile for **Bhavin Shankur** (`SCFU425014` — Backend Development & Database Management), alongside **Furqan Bagwan** (`SCFU425004` — Frontend Development) and **Aman Shaikh** (`SCFU425013` — EDA & Data Visualization).
 - **5-Stage Pipeline Diagram**: End-to-end data flow visualization from raw simulation to cooling policy decisions.
 - **Academic Provenance Notice**: Institutional affiliation card for MIT Vishwaprayag University.
 
@@ -687,11 +688,11 @@ The repository includes a [`render.yaml`](render.yaml) blueprint:
 
 ## Credits and Academic Attribution
 
-HeatShield was developed as an integrated academic capstone project by **Team TF-141**:
+HeatShield was developed as an integrated academic capstone project by **Team TF-141**, led by **Bhavin Shankur**:
 
+* **Bhavin Shankur** (`SCFU425014`) — **Team Leader & Project Lead** · Backend Development & Database Management (DBMS)
 * **Furqan Bagwan** (`SCFU425004`) — Frontend Development (FSD-1)
-* **Aman Shaikh** (`SCFU425013`) — Exploratory Data Analysis & Data Visualization (EDADV)
-* **Bhavin Shankur** (`SCFU425014`) — Database Management & Backend (DBMS)
+* **Aman Shaikh** (`SCFU425013`) — EDA & Data Visualization (EDADV)
 
 ### Academic Institution
 **MIT Vishwaprayag University (MIT-VPU)**<br/>

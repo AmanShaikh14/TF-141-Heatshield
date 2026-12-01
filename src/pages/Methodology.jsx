@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import NewsletterBookshelf from '../components/sections/NewsletterBookshelf';
 import { archiveBooks } from '../components/sections/bookshelfItems';
+import { teamMembers } from '../components/team/teamData';
 
 /* Deferred mount: three.js + WebGL only initialize when the visitor actually
    scrolls near the archive. Placeholder reserves the exact height so there
@@ -45,7 +46,7 @@ export default function Methodology() {
 
   const bibtex = `@article{tf141_heatshield_2024,
   title   = {HeatShield: Microclimatic Canopy Simulation & Diurnal Urban Heat Island Analysis in Solapur},
-  author  = {Bagwan, Furqan and Shaikh, Aman and Shankur, Bhavin},
+  author  = {Shankur, Bhavin and Bagwan, Furqan and Shaikh, Aman},
   journal = {MIT Vishwaprayag University Academic Research Initiative},
   year    = {2024},
   volume  = {2},
@@ -568,10 +569,16 @@ export default function Methodology() {
                       Department of Computer Science &amp; Engineering<br />
                       MIT Vishwaprayag University, Solapur, Maharashtra, India
                     </p>
-                    <div className="pt-2 space-y-1.5 text-[13px]">
-                      <p><strong className="text-[#1d1d1f] dark:text-[#f5f5f7]">Furqan Bagwan</strong> — Geospatial Modeling &amp; Architecture</p>
-                      <p><strong className="text-[#1d1d1f] dark:text-[#f5f5f7]">Aman Shaikh</strong> — Database Systems &amp; Ingestion Engine</p>
-                      <p><strong className="text-[#1d1d1f] dark:text-[#f5f5f7]">Bhavin Shankur</strong> — Computational UI/UX &amp; Microclimate Analytics</p>
+                    <div className="pt-2 space-y-1.5 text-[13px] text-[#6e6e73] dark:text-[#a5a9b4]">
+                      {teamMembers.map((member) => (
+                        <p key={member.id}>
+                          <strong className="text-[#1d1d1f] dark:text-[#f5f5f7]">{member.name}</strong>
+                          {' — '}
+                          {member.isLead
+                            ? `${member.position} (${member.technicalRole})`
+                            : member.role}
+                        </p>
+                      ))}
                     </div>
                   </div>
 
