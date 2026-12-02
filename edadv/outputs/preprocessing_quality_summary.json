@@ -1,0 +1,45 @@
+{
+  "source_dataset": "Datasets\\datasets\\Heat Shield Master Dataset.csv",
+  "source_sha256_verified_unchanged": "b9e73ed10d0dc7c824063e7f1b868a95b11a435758f2ed940d63aa30f45e1b83",
+  "cleaned_dataset": "edadv\\outputs\\heatshield_cleaned.csv",
+  "before": {
+    "stage": "before_cleaning",
+    "rows": 150000,
+    "columns": 57,
+    "total_missing_cells": 0,
+    "columns_with_missing": 0,
+    "exact_duplicate_rows": 0,
+    "duplicate_record_ids": 0,
+    "duplicate_station_date_pairs": 0,
+    "inconsistent_dtype_columns": 2,
+    "physical_range_violations": 0,
+    "outside_solapur_envelope": 0,
+    "temp_hierarchy_violations": 0,
+    "memory_mb": 174.84
+  },
+  "after": {
+    "stage": "after_cleaning",
+    "rows": 150000,
+    "columns": 57,
+    "total_missing_cells": 0,
+    "columns_with_missing": 0,
+    "exact_duplicate_rows": 0,
+    "duplicate_record_ids": 0,
+    "duplicate_station_date_pairs": 0,
+    "inconsistent_dtype_columns": 0,
+    "physical_range_violations": 0,
+    "outside_solapur_envelope": 0,
+    "temp_hierarchy_violations": 0,
+    "memory_mb": 158.82
+  },
+  "deduplication": {
+    "rows_before": 150000,
+    "exact_duplicates_removed": 0,
+    "duplicate_record_ids_removed": 0,
+    "rows_after": 150000
+  },
+  "imputed_cells_by_column": {},
+  "literal_none_preserved_in": [
+    "cooling_infrastructure_type"
+  ]
+}
