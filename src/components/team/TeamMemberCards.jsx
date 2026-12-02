@@ -21,11 +21,11 @@ export default function TeamMemberCards({ className }) {
   const otherMembers = teamMembers.filter((member) => member.id !== leadMember?.id);
 
   return (
-    <section className={cn('w-full px-6 py-16', className)}>
+    <section className={cn('w-full px-4 py-12 sm:px-6 sm:py-16', className)}>
       <div className="mx-auto max-w-[1340px] space-y-10">
         {/* Section heading */}
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#0071e3] dark:text-[#2997ff]">
               {TEAM_SECTION.eyebrow}
             </span>
@@ -62,7 +62,7 @@ export default function TeamMemberCards({ className }) {
                 </span>
                 <span aria-hidden="true" className="h-px flex-1 bg-black/[0.06] dark:bg-white/[0.08]" />
               </div>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
                 {otherMembers.map((member) => (
                   <TeamMemberCard key={member.id} member={member} />
                 ))}

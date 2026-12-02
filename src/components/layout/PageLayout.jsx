@@ -9,7 +9,10 @@ export default function PageLayout({ children }) {
   return (
     <div className="min-h-screen bg-white dark:bg-[#101114] text-[#1d1d1f] dark:text-[#f5f5f7] flex flex-col font-sans antialiased selection:bg-[#0071e3]/15 selection:text-[#0071e3] transition-colors duration-200">
       {/* Top Fixed Header */}
-      <Navbar onOpenMobileMenu={() => setMobileMenuOpen(true)} />
+      <Navbar
+        onOpenMobileMenu={() => setMobileMenuOpen(true)}
+        isMobileMenuOpen={mobileMenuOpen}
+      />
 
       {/* Slide-over Mobile Navigation Drawer */}
       <Sidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />

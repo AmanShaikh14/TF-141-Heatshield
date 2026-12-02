@@ -305,9 +305,9 @@ export default function Team() {
       <TeamMemberCards />
 
       {/* Work Distribution Section */}
-      <section className="w-full px-6 py-16 bg-white dark:bg-[#161617] border-y border-black/[0.04] dark:border-white/[0.08] transition-colors">
+      <section className="w-full px-4 sm:px-6 py-12 sm:py-16 bg-white dark:bg-[#161617] border-y border-black/[0.04] dark:border-white/[0.08] transition-colors">
         <div className="max-w-[1340px] mx-auto space-y-10">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0071e3] dark:text-[#2997ff] block">
               Modular Task Architecture
             </span>
@@ -319,36 +319,36 @@ export default function Team() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
             {workstreams.map((ws) => (
               <div
                 key={ws.id}
-                className="bg-[#fafafc] dark:bg-[#191b20] rounded-[28px] p-8 shadow-xs border border-black/[0.06] dark:border-white/[0.08] flex flex-col justify-between transition-colors"
+                className="team-member-card min-w-0 bg-[#fafafc] dark:bg-[#191b20] rounded-[28px] p-6 sm:p-8 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28)] border border-black/[0.06] dark:border-white/[0.08] flex flex-col justify-between"
               >
-                <div>
-                  <div className="flex items-center justify-between pb-3 mb-4 border-b border-black/[0.04] dark:border-white/[0.06]">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-black/[0.05] dark:border-white/[0.07]">
                     <span className="font-mono text-[11px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
                       {ws.id}
                     </span>
-                    <span className="text-[11px] text-[#86868b] dark:text-[#a5a9b4] font-medium">
+                    <span className="team-member-role-pill inline-flex items-center rounded-[980px] bg-white dark:bg-[#22252b] px-2.5 py-0.5 text-[11px] text-[#6e6e73] dark:text-[#a5a9b4] font-medium">
                       Owner: {ws.owner}
                     </span>
                   </div>
-                  <h3 className="text-[18px] text-[#1d1d1f] dark:text-[#f5f5f7] font-semibold mb-2">
+                  <h3 className="text-[18px] text-[#1d1d1f] dark:text-[#f5f5f7] font-semibold leading-snug mb-2.5">
                     {ws.title}
                   </h3>
-                  <p className="text-[13px] text-[#86868b] dark:text-[#a5a9b4] leading-relaxed mb-5">
+                  <p className="text-[13.5px] text-[#6e6e73] dark:text-[#a5a9b4] leading-relaxed mb-5">
                     {ws.summary}
                   </p>
                   
-                  <div className="space-y-2 mb-6">
+                  <div className="space-y-2.5 mb-6">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868b] dark:text-[#a5a9b4] block mb-1">
                       Key Responsibilities
                     </span>
                     <ul className="space-y-2 text-[13px] text-[#1d1d1f] dark:text-[#f5f5f7]">
                       {ws.responsibilities.map((resp, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className={`material-symbols-outlined text-[16px] ${ws.checkColor} mt-0.5 shrink-0`}>
+                          <span className={`material-symbols-outlined text-[16px] ${ws.checkColor} mt-0.5 shrink-0`} aria-hidden="true">
                             check_circle
                           </span>
                           <span className="leading-snug">{resp}</span>
