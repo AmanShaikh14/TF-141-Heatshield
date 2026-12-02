@@ -582,9 +582,12 @@ npm run preview
 ### 7. Database Migrations & Ingestion (Optional)
 To deploy the database schema to your Supabase project:
 1. Open the **SQL Editor** in your Supabase Dashboard.
-2. Execute [`supabase/migrations/20261020000001_heatshield_backend.sql`](supabase/migrations/20261020000001_heatshield_backend.sql).
-3. Execute [`supabase/migrations/20261020000002_heatshield_master.sql`](supabase/migrations/20261020000002_heatshield_master.sql).
-4. Run the batch ingestion script:
+2. Execute all migrations in [`supabase/migrations/`](supabase/migrations/) in chronological order:
+   1. [`20261020000001_heatshield_backend.sql`](supabase/migrations/20261020000001_heatshield_backend.sql)
+   2. [`20261020000002_heatshield_master.sql`](supabase/migrations/20261020000002_heatshield_master.sql)
+   3. [`20261028000001_profiles_limit_self_writable_columns.sql`](supabase/migrations/20261028000001_profiles_limit_self_writable_columns.sql)
+   4. [`20261201000001_security_hardening.sql`](supabase/migrations/20261201000001_security_hardening.sql)
+3. Run the batch ingestion script:
    ```bash
    node scripts/importMasterDataset.js --batch-size 500
    ```

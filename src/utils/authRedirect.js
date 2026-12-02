@@ -17,33 +17,54 @@
 export const PRODUCTION_ORIGIN = 'https://heatshield-tf141.onrender.com';
 export const LOCAL_DEFAULT_ORIGIN = 'http://localhost:3000';
 
+function isSafeOriginUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    const isLocal =
+      parsed.hostname === 'localhost' ||
+      parsed.hostname === '127.0.0.1' ||
+      parsed.hostname === '::1';
+    if (parsed.protocol === 'https:') return true;
+    if (parsed.protocol === 'http:' && isLocal) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Validates that an internal redirect path is strictly same-origin relative
+ * and cannot be abused for open redirects (e.g. //evil.com, /\evil.com, https://...).
+ */
+export function sanitizeInternalRedirect(path, fallback = '/profile') {
+  if (typeof path !== 'string') return fallback;
+  const trimmed = path.trim();
+  if (!trimmed.startsWith('/')) return fallback;
+  if (trimmed.startsWith('//') || trimmed.startsWith('/\\')) return fallback;
+  if (/[\r\n\t\\]/.test(trimmed)) return fallback;
+  return trimmed;
+}
+
 /**
  * Returns the canonical redirect URL for auth actions.
  * @param {'/auth/callback' | '/reset-password' | string} path
  * @returns {string} Fully qualified redirect URL
  */
 export function getAuthRedirectUrl(path = '/auth/callback') {
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const normalizedPath = sanitizeInternalRedirect(
+    path.startsWith('/') ? path : `/${path}`,
+    '/auth/callback'
+  );
 
   // 1. Explicit override via environment variables (e.g. CI/CD or preview staging)
   const envUrl = import.meta.env.VITE_AUTH_REDIRECT_URL || import.meta.env.VITE_SITE_URL;
-  if (envUrl && typeof envUrl === 'string' && envUrl.trim()) {
+  if (envUrl && typeof envUrl === 'string' && envUrl.trim() && isSafeOriginUrl(envUrl.trim())) {
     return `${envUrl.trim().replace(/\/+$/, '')}${normalizedPath}`;
   }
 
   // 2. Client-side browser checks
-  if (typeof window !== 'undefined' && window.location) {
-    const { hostname, origin } = window.location;
-    const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
-
-    // In local development, preserve current localhost origin (e.g. http://localhost:3000)
-    if (isLocalhost) {
-      return `${origin}${normalizedPath}`;
-    }
-
-    // On Netlify, Render, and deploy previews, return to the host initiating
-    // the auth flow. The Supabase URL allow-list remains the security boundary.
-    return `${origin}${normalizedPath}`;
+  if (typeof window !== 'undefined' && window.location && isSafeOriginUrl(window.location.origin)) {
+    return `${window.location.origin}${normalizedPath}`;
   }
 
   // 3. Default production deployed origin

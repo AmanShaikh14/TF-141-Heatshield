@@ -65,7 +65,7 @@ export default function App() {
                   <Route
                     path="/submit-reading"
                     element={
-                      <ProtectedRoute>
+                      <ProtectedRoute requireVerifiedEmail>
                         <SubmitReading />
                       </ProtectedRoute>
                     }

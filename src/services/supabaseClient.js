@@ -63,6 +63,7 @@ if (isSupabaseConfigured()) {
   try {
     client = createClient(supabaseUrl, supabaseKey, {
       auth: {
+        flowType: 'pkce',
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,

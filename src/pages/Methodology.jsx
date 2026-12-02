@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import NewsletterBookshelf from '../components/sections/NewsletterBookshelf';
 import { archiveBooks } from '../components/sections/bookshelfItems';
 import { teamMembers } from '../components/team/teamData';
+import TextRepel from '../components/ui/TextRepel';
 
 /* Deferred mount: three.js + WebGL only initialize when the visitor actually
    scrolls near the archive. Placeholder reserves the exact height so there
@@ -86,7 +87,15 @@ export default function Methodology() {
               <span>Scientific Documentation</span>
             </div>
             <h1 className="text-[38px] md:text-[50px] font-semibold tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7] leading-[1.1]">
-              Methodology &amp; Simulation Architecture
+              Methodology &amp;{' '}
+              <TextRepel
+                text="Simulation Architecture"
+                radius={80}
+                strength={10}
+                stiffness={220}
+                damping={20}
+                mass={0.35}
+              />
             </h1>
             <p className="text-[17px] text-[#86868b] dark:text-[#a5a9b4] leading-relaxed">
               Technical documentation of urban canopy modeling, synthetic microclimate generation, and heat vulnerability indices for Solapur, Maharashtra.

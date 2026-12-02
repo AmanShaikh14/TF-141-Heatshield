@@ -45,7 +45,7 @@ export default function AuthCallback() {
           if (verifyError) throw verifyError;
 
           if (type === 'recovery') {
-            navigate('/reset-password', { replace: true });
+            navigate('/reset-password', { replace: true, state: { recovery: true } });
             return;
           }
 
@@ -66,7 +66,7 @@ export default function AuthCallback() {
           if (sessionError) throw sessionError;
 
           if (type === 'recovery' || next === '/reset-password') {
-            navigate('/reset-password', { replace: true });
+            navigate('/reset-password', { replace: true, state: { recovery: true } });
             return;
           }
 
@@ -91,7 +91,7 @@ export default function AuthCallback() {
           if (sessionError) throw sessionError;
 
           if (hashType === 'recovery') {
-            navigate('/reset-password', { replace: true });
+            navigate('/reset-password', { replace: true, state: { recovery: true } });
             return;
           }
 

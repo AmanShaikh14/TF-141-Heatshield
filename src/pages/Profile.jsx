@@ -2,10 +2,21 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
+import { supabase } from '../services/supabaseClient';
+import { sanitizeDatabaseError } from '../utils/authErrors';
 
 export default function Profile() {
-  const { user, profile, settings, signOut, updateProfile, updateSettings } = useAuth();
+  const {
+    user,
+    profile,
+    settings,
+    signOut,
+    signOutAllDevices,
+    updateProfile,
+    updateSettings,
+    exportAccountData,
+    deleteAccount,
+  } = useAuth();
   const { theme: appTheme, setTheme: setAppTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -95,14 +106,19 @@ export default function Profile() {
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
     setProfileMessage('');
+    const trimmedName = fullName.trim();
+    if (trimmedName.length > 120) {
+      setProfileMessage('Error: Display name must be 120 characters or fewer.');
+      return;
+    }
     setProfileSaving(true);
 
     try {
-      await updateProfile({ full_name: fullName.trim() });
+      await updateProfile({ full_name: trimmedName });
       setProfileMessage('Profile details updated successfully.');
       setTimeout(() => setProfileMessage(''), 3500);
     } catch (err) {
-      setProfileMessage(`Error: ${err.message}`);
+      setProfileMessage(`Error: ${sanitizeDatabaseError(err, 'Could not update profile.')}`);
     } finally {
       setProfileSaving(false);
     }
@@ -120,7 +136,7 @@ export default function Profile() {
       setSettingsMessage('Preferences saved.');
       setTimeout(() => setSettingsMessage(''), 3500);
     } catch (err) {
-      setSettingsMessage(`Error: ${err.message}`);
+      setSettingsMessage(`Error: ${sanitizeDatabaseError(err, 'Could not save preferences.')}`);
     } finally {
       setSettingsSaving(false);
     }
@@ -140,7 +156,7 @@ export default function Profile() {
       if (error) throw error;
       setReadings(prev => prev.filter(r => r.id !== readingId));
     } catch (err) {
-      alert(`Could not delete reading: ${err.message}`);
+      setReadingsError(sanitizeDatabaseError(err, 'Could not withdraw reading.'));
     }
   };
 
@@ -158,7 +174,49 @@ export default function Profile() {
       if (error) throw error;
       setAnalyses(prev => prev.filter(a => a.id !== analysisId));
     } catch (err) {
-      alert(`Could not delete analysis: ${err.message}`);
+      setSettingsMessage(`Error: ${sanitizeDatabaseError(err, 'Could not delete saved analysis.')}`);
+    }
+  };
+
+  const handleSignOutAll = async () => {
+    if (!window.confirm('Sign out from all active devices and sessions?')) return;
+    try {
+      await signOutAllDevices();
+      navigate('/login', { replace: true });
+    } catch {
+      setSettingsMessage('Error: Could not revoke active sessions.');
+    }
+  };
+
+  const handleExportAccount = async () => {
+    setSettingsMessage('');
+    try {
+      const payload = await exportAccountData();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `heatshield_account_export_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setSettingsMessage('Account data exported.');
+      setTimeout(() => setSettingsMessage(''), 3500);
+    } catch (err) {
+      setSettingsMessage(`Error: ${sanitizeDatabaseError(err, 'Could not export account data.')}`);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!window.confirm('Permanently delete your HeatShield profile, readings, and saved analyses? This action cannot be undone.')) {
+      return;
+    }
+    try {
+      await deleteAccount();
+      navigate('/', { replace: true });
+    } catch (err) {
+      setSettingsMessage(`Error: ${sanitizeDatabaseError(err, 'Could not complete account deletion.')}`);
     }
   };
 
@@ -347,6 +405,32 @@ export default function Profile() {
                   </button>
                 </div>
               </form>
+
+              <div className="pt-4 border-t border-black/[0.04] dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={handleExportAccount}
+                  className="px-3.5 py-1.5 rounded-[980px] bg-[#f5f5f7] dark:bg-[#22252b] hover:bg-[#e8e8ed] dark:hover:bg-[#2e323b] text-[#1d1d1f] dark:text-[#f5f5f7] border border-black/5 dark:border-white/10 text-[11px] font-medium transition-colors"
+                >
+                  Export Data
+                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSignOutAll}
+                    className="px-3.5 py-1.5 rounded-[980px] bg-[#f5f5f7] dark:bg-[#22252b] hover:bg-[#e8e8ed] dark:hover:bg-[#2e323b] text-[#1d1d1f] dark:text-[#f5f5f7] border border-black/5 dark:border-white/10 text-[11px] font-medium transition-colors"
+                  >
+                    Sign Out All Devices
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDeleteAccount}
+                    className="px-3.5 py-1.5 rounded-[980px] bg-[#dc2626]/10 hover:bg-[#dc2626]/15 text-[#dc2626] text-[11px] font-medium transition-colors"
+                  >
+                    Delete Account
+                  </button>
+                </div>
+              </div>
             </div>
 
           </div>

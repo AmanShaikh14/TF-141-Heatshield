@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../services/supabaseClient';
+import { mapAuthError, validateStrongPassword } from '../utils/authErrors';
 
 export default function ResetPassword() {
-  const { updatePassword, session, loading: authLoading } = useAuth();
+  const { updatePassword, session, isRecoverySession, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -16,25 +18,29 @@ export default function ResetPassword() {
   const [checkingSession, setCheckingSession] = useState(true);
 
   useEffect(() => {
-    if (session) {
+    const recoveryAllowed = Boolean(isRecoverySession || location.state?.recovery);
+    if (session && recoveryAllowed) {
       setHasValidSession(true);
       setCheckingSession(false);
-    } else if (supabase) {
+    } else if (supabase && recoveryAllowed) {
       supabase.auth.getSession().then(({ data: { session: s } }) => {
-        setHasValidSession(Boolean(s));
+        setHasValidSession(Boolean(s && recoveryAllowed));
         setCheckingSession(false);
       });
     } else {
+      setHasValidSession(false);
       setCheckingSession(false);
     }
-  }, [session]);
+  }, [session, isRecoverySession, location.state]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg('');
 
-    if (password.length < 8) {
-      setErrorMsg('Password must be at least 8 characters long.');
+    const pwdErr = validateStrongPassword(password);
+    if (pwdErr) {
+      setErrorMsg(pwdErr);
       return;
     }
     if (password !== confirmPassword) {
@@ -50,8 +56,7 @@ export default function ResetPassword() {
         navigate('/login', { replace: true });
       }, 3000);
     } catch (err) {
-      console.error('[HeatShield Password Reset] Error:', err);
-      setErrorMsg(err.message || 'Unable to update password. Your recovery link may have expired.');
+      setErrorMsg(mapAuthError(err) || 'Unable to update password. Your recovery link may have expired.');
     } finally {
       setSubmitting(false);
     }

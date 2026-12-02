@@ -8,6 +8,7 @@ import {
   aboutInfo,
 } from '../data/architectureData';
 import { teamMembers } from '../components/team/teamData';
+import TextRepel from '../components/ui/TextRepel';
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -254,7 +255,15 @@ export default function SystemArchitecture() {
             Inside HeatShield — How Data, Intelligence, and Technology Work Together
           </div>
           <h1 className="text-[38px] md:text-[50px] font-semibold tracking-[-0.03em] leading-[1.1] max-w-[880px]">
-            Inside the HeatShield System
+            Inside the{' '}
+            <TextRepel
+              text="HeatShield System"
+              radius={80}
+              strength={10}
+              stiffness={220}
+              damping={20}
+              mass={0.35}
+            />
           </h1>
           <p className="text-[17px] text-[#86868b] dark:text-[#a5a9b4] leading-relaxed max-w-[760px]">
             Explore how HeatShield connects environmental data, backend processing, database management,

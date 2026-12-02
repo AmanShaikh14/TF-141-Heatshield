@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { mapAuthError } from '../utils/authErrors';
+import { mapAuthError, validateStrongPassword } from '../utils/authErrors';
 
 export default function Register() {
   const { signUp, resendVerificationEmail, user, isConfigured } = useAuth();
@@ -37,8 +37,13 @@ export default function Register() {
     return () => clearInterval(timer);
   }, [resendCooldown]);
 
+  useEffect(() => {
+    if (user) {
+      navigate('/profile', { replace: true });
+    }
+  }, [user, navigate]);
+
   if (user) {
-    navigate('/profile', { replace: true });
     return null;
   }
 
@@ -48,16 +53,17 @@ export default function Register() {
 
     setErrorMsg('');
 
-    if (!fullName.trim()) {
-      setErrorMsg('Please enter your full name for your academic profile.');
+    if (!fullName.trim() || fullName.trim().length > 120) {
+      setErrorMsg('Please enter a valid full name (maximum 120 characters).');
       return;
     }
     if (!email.trim()) {
       setErrorMsg('Please provide a valid research or institutional email.');
       return;
     }
-    if (password.length < 8) {
-      setErrorMsg('Password must be at least 8 characters long for research account security.');
+    const pwdError = validateStrongPassword(password);
+    if (pwdError) {
+      setErrorMsg(pwdError);
       return;
     }
     if (password !== confirmPassword) {
@@ -73,11 +79,8 @@ export default function Register() {
         fullName: fullName.trim(),
       });
 
-      if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        setErrorMsg('An account with this email address already exists. Please sign in instead, or request a password reset if you forgot your credentials.');
-        return;
-      }
-
+      // Prevent account enumeration: show neutral verification guidance even if
+      // identities is empty (account already exists in GoTrue).
       const requiresConfirmation = !data?.session;
       setSuccessInfo({
         email: email.trim(),
@@ -85,7 +88,6 @@ export default function Register() {
       });
       setResendCooldown(60);
     } catch (err) {
-      console.error('[HeatShield Registration] Error:', err);
       setErrorMsg(mapAuthError(err));
     } finally {
       setLoading(false);
@@ -115,7 +117,7 @@ export default function Register() {
   return (
     <div className="w-full flex-1 flex items-center justify-center py-16 px-6 bg-[#fafafc] dark:bg-[#101114] text-[#1d1d1f] dark:text-[#f5f5f7]">
       <div className="w-full max-w-[460px] bg-white dark:bg-[#191b20] rounded-[28px] p-8 md:p-10 shadow-[0_2px_16px_rgba(0,0,0,0.04)] dark:shadow-none border border-black/[0.06] dark:border-white/10 space-y-6">
-        
+
         {/* Header */}
         <div className="space-y-2 text-center pb-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[980px] bg-black/[0.04] dark:bg-white/10 text-[#1d1d1f] dark:text-[#f5f5f7] text-[11px] font-mono tracking-wider uppercase font-medium">
@@ -199,11 +201,10 @@ export default function Register() {
                 </div>
 
                 {resendStatusMsg && (
-                  <div className={`p-2.5 rounded-[10px] text-[12px] ${
-                    resendStatusType === 'success' 
-                      ? 'bg-[#059669]/10 text-[#059669]' 
+                  <div className={`p-2.5 rounded-[10px] text-[12px] ${resendStatusType === 'success'
+                      ? 'bg-[#059669]/10 text-[#059669]'
                       : 'bg-[#dc2626]/10 text-[#dc2626]'
-                  }`}>
+                    }`}>
                     {resendStatusMsg}
                   </div>
                 )}

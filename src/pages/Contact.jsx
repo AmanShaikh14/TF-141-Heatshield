@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
+import { sanitizeDatabaseError } from '../utils/authErrors';
 
 export default function Contact() {
   const { user, profile } = useAuth();
@@ -10,30 +11,46 @@ export default function Contact() {
   const [email, setEmail] = useState(user?.email || '');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState(''); // Invisible honeypot for naive bot trapping
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [lastSubmitAt, setLastSubmitAt] = useState(0);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setErrorMsg('');
 
+    // Honeypot check: silently show submitted state to bots without hitting DB
+    if (website.trim()) {
+      setSubmitted(true);
+      return;
+    }
+
+    // Client-side cooldown (30s) complementing PostgreSQL rate-limit trigger
+    const now = Date.now();
+    if (now - lastSubmitAt < 30000) {
+      setErrorMsg('Please wait 30 seconds before submitting another inquiry.');
+      return;
+    }
+
     // Validations
-    if (name.trim().length < 2) {
-      setErrorMsg('Please enter a valid name (minimum 2 characters).');
+    if (name.trim().length < 2 || name.trim().length > 120) {
+      setErrorMsg('Please enter a valid name (2 to 120 characters).');
       return;
     }
     const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
-    if (!emailRegex.test(email.trim())) {
+    if (!emailRegex.test(email.trim()) || email.trim().length > 255) {
       setErrorMsg('Please enter a valid email address.');
       return;
     }
-    if (subject.trim().length < 3) {
-      setErrorMsg('Subject must be at least 3 characters long.');
+    if (subject.trim().length < 3 || subject.trim().length > 200) {
+      setErrorMsg('Subject must be between 3 and 200 characters.');
       return;
     }
-    if (message.trim().length < 10) {
-      setErrorMsg('Message must be at least 10 characters long.');
+    if (message.trim().length < 10 || message.trim().length > 3000) {
+      setErrorMsg('Message must be between 10 and 3,000 characters.');
       return;
     }
 
@@ -47,7 +64,7 @@ export default function Contact() {
       const payload = {
         user_id: user ? user.id : null,
         name: name.trim(),
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         subject: subject.trim(),
         message: message.trim(),
         status: 'new',
@@ -56,10 +73,10 @@ export default function Contact() {
       const { error } = await supabase.from('contact_messages').insert([payload]);
 
       if (error) throw error;
+      setLastSubmitAt(Date.now());
       setSubmitted(true);
     } catch (err) {
-      console.error('[HeatShield Contact] Submission error:', err);
-      setErrorMsg(err.message || 'Failed to submit message to the research inbox. Please try again later.');
+      setErrorMsg(sanitizeDatabaseError(err, 'Failed to submit message to the research inbox. Please try again later.'));
     } finally {
       setLoading(false);
     }
@@ -134,6 +151,18 @@ export default function Contact() {
               )}
 
               <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="contactWebsite">Website</label>
+                  <input
+                    id="contactWebsite"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="text-[12px] font-medium text-[#86868b] dark:text-[#a5a9b4] uppercase tracking-wider block" htmlFor="contactName">
