@@ -1,0 +1,4 @@
+column,label,count,q1,median,q3,iqr,lower_fence,upper_fence,lower_outliers,upper_outliers,outlier_count,outlier_percentage,min_flagged,max_flagged,action
+air_temperature_c,Ambient Air Temperature (°C),150000,29.91,34.15,38.85,8.94,16.5,52.26,0,0,0,0.0,,,Retained for inspection (not deleted)
+relative_humidity_pct,Relative Humidity (%),150000,29.3,42.9,67.3,38.0,-27.7,124.3,0,0,0,0.0,,,Retained for inspection (not deleted)
+land_surface_temperature_c,Land Surface Temperature (°C),150000,30.96,35.54,40.47,9.51,16.695,54.735,0,17,17,0.0113,54.77,55.35,Retained for inspection (not deleted)

@@ -1,0 +1,5 @@
+risk_category,air_temp_threshold_c,record_count,percentage
+Low,< 30.0 °C,38218,25.48
+Moderate,30.0 – 34.99 °C,43769,29.18
+High,35.0 – 39.99 °C,39221,26.15
+Very High,>= 40.0 °C,28792,19.19

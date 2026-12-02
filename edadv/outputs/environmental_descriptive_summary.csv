@@ -1,0 +1,15 @@
+column,category,unit,count,mean,median,mode,mode_tie_count,min,max,std_dev,variance,percentile_25,percentile_50,percentile_75
+air_temperature_c,Air Temperature,°C,150000,34.2849,34.15,32.39,1,19.35,46.81,5.6158,31.5374,29.91,34.15,38.85
+max_air_temperature_c,Air Temperature,°C,150000,36.5712,35.43,32.45,1,26.75,48.01,4.7642,22.6972,32.74,35.43,40.77
+min_air_temperature_c,Air Temperature,°C,150000,19.8948,20.85,23.8,1,11.5,26.5,4.1627,17.3282,16.43,20.85,23.07
+relative_humidity_pct,Humidity,%,150000,48.5505,42.9,25.2,1,14.8,98.0,21.3173,454.4276,29.3,42.9,67.3
+land_surface_temperature_c,Land Surface Temperature,°C,150000,35.8923,35.54,35.6,1,17.06,55.35,6.9628,48.4803,30.96,35.54,40.47
+surface_temperature_anomaly_c,Land Surface Temperature,°C,150000,1.3597,1.33,0.87,1,-12.07,10.45,3.0454,9.2747,-0.05,1.33,3.27
+urban_heat_island_intensity_c,Land Surface Temperature,°C,150000,3.2724,2.81,0.0,1,0.0,9.8,2.6607,7.0795,1.04,2.81,5.06
+wind_speed_mps,Wind Speed,m/s,150000,2.975,2.74,2.5,1,0.84,7.37,1.2159,1.4784,2.07,2.74,3.71
+ndvi,Vegetation,unitless (-1 to 1),150000,0.0872,-0.015,-0.05,1,-0.12,0.764,0.2045,0.0418,-0.05,-0.015,0.143
+vegetation_cover_pct,Vegetation,%,150000,22.6263,13.3,6.2,1,2.5,95.0,23.234,539.8207,5.7,13.3,30.6
+tree_canopy_cover_pct,Vegetation,%,150000,15.2117,6.2,2.5,1,0.8,85.0,18.0788,326.8419,2.9,6.2,20.7
+shade_availability_pct,Vegetation,%,150000,12.65,5.7,2.0,1,2.0,65.7,13.933,194.1281,2.4,5.7,17.5
+green_cover_deficit_pct,Vegetation,%,150000,51.0173,62.0,0.0,1,0.0,92.9,34.7543,1207.8607,12.6,62.0,83.7
+distance_to_green_space_m,Vegetation,m,150000,601.2,530.0,0.0,1,0.0,1950.0,450.3042,202773.9118,305.0,530.0,820.0
