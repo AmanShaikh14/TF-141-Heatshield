@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
+import { sanitizeDatabaseError } from '../utils/authErrors';
 
 const STATIONS = [
   {
@@ -82,7 +83,7 @@ export default function SubmitReading() {
   const [instrumentSpec, setInstrumentSpec] = useState('Campbell Scientific CS215-L / Fluke 62 Max+');
   const [selectedSubstrate, setSelectedSubstrate] = useState(SUBSTRATES[0]);
   const [fieldNotes, setFieldNotes] = useState('Observed cooling deficit under mature neem canopy along Saat Rasta corridor; surface asphalt radiates intense convective heat plume during peak 14:00 solar transit.');
-  
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
   const [toastTitle, setToastTitle] = useState('Telemetry Observation Buffered');
@@ -91,7 +92,7 @@ export default function SubmitReading() {
   const [copyStatus, setCopyStatus] = useState('Copy JSON');
 
   // Compute thermal indicators live
-  const tempInC = tempUnit === 'C' ? parseFloat(airTemp) || 35 : ((parseFloat(airTemp) || 95) - 32) * (5/9);
+  const tempInC = tempUnit === 'C' ? parseFloat(airTemp) || 35 : ((parseFloat(airTemp) || 95) - 32) * (5 / 9);
   const baseline = selectedStation.baseline;
   const anomaly = (tempInC - baseline).toFixed(1);
   const anomalyNum = parseFloat(anomaly);
@@ -106,19 +107,19 @@ export default function SubmitReading() {
   const isHigh = tempInC >= 38 || parseFloat(heatIndex) >= 42;
   const isModerate = tempInC >= 34;
 
-  const riskTitle = isExtreme 
-    ? "Extreme Thermal Hazard Zone" 
-    : isHigh 
-    ? "High Heat Stress Zone" 
-    : isModerate 
-    ? "Moderate Exposure Zone" 
-    : "Mitigated Microclimate Zone";
+  const riskTitle = isExtreme
+    ? "Extreme Thermal Hazard Zone"
+    : isHigh
+      ? "High Heat Stress Zone"
+      : isModerate
+        ? "Moderate Exposure Zone"
+        : "Mitigated Microclimate Zone";
 
   const riskGuidance = isExtreme
     ? "Critical danger: High risk of heat-induced hyperthermia; active canopy shading and hydration mandated."
     : isHigh
-    ? "Metabolic fatigue and microclimatic discomfort accelerated on unshaded impermeable surfaces."
-    : "Sensible heat balance remains within manageable physiological limits under moderate exertion.";
+      ? "Metabolic fatigue and microclimatic discomfort accelerated on unshaded impermeable surfaces."
+      : "Sensible heat balance remains within manageable physiological limits under moderate exertion.";
 
   const handleStationChange = (e) => {
     const val = e.target.value;
@@ -132,11 +133,11 @@ export default function SubmitReading() {
 
   const toggleTempUnit = () => {
     if (tempUnit === 'C') {
-      const fVal = ((parseFloat(airTemp) * 9/5) + 32).toFixed(1);
+      const fVal = ((parseFloat(airTemp) * 9 / 5) + 32).toFixed(1);
       setAirTemp(fVal);
       setTempUnit('F');
     } else {
-      const cVal = (((parseFloat(airTemp) - 32) * 5/9)).toFixed(1);
+      const cVal = (((parseFloat(airTemp) - 32) * 5 / 9)).toFixed(1);
       setAirTemp(cVal);
       setTempUnit('C');
     }
@@ -146,17 +147,51 @@ export default function SubmitReading() {
     e.preventDefault();
     if (isSubmitting) return;
 
-    if (tempInC < -10 || tempInC > 75) {
+    if (!Number.isFinite(tempInC) || tempInC < -10 || tempInC > 75) {
       setToastIsError(true);
       setToastTitle('Invalid Temperature Reading');
       setToastMessage('Air temperature must be between -10°C and 75°C.');
       setToastVisible(true);
       return;
     }
-    if (humidity < 0 || humidity > 100) {
+    if (!Number.isFinite(humidity) || humidity < 0 || humidity > 100) {
       setToastIsError(true);
       setToastTitle('Invalid Relative Humidity');
       setToastMessage('Relative humidity must be between 0% and 100%.');
+      setToastVisible(true);
+      return;
+    }
+    const parsedSurface = surfaceTemp !== '' ? parseFloat(surfaceTemp) : null;
+    if (parsedSurface !== null && (!Number.isFinite(parsedSurface) || parsedSurface < -10 || parsedSurface > 95)) {
+      setToastIsError(true);
+      setToastTitle('Invalid Surface Temperature');
+      setToastMessage('Surface temperature must be between -10°C and 95°C.');
+      setToastVisible(true);
+      return;
+    }
+    const parsedLat = parseFloat(latitude);
+    const parsedLon = parseFloat(longitude);
+    if (!Number.isFinite(parsedLat) || parsedLat < -90 || parsedLat > 90 || !Number.isFinite(parsedLon) || parsedLon < -180 || parsedLon > 180) {
+      setToastIsError(true);
+      setToastTitle('Invalid Coordinates');
+      setToastMessage('Latitude must be between -90° and 90°, and longitude between -180° and 180°.');
+      setToastVisible(true);
+      return;
+    }
+    const parsedDate = new Date(timestamp);
+    if (Number.isNaN(parsedDate.getTime())) {
+      setToastIsError(true);
+      setToastTitle('Invalid Timestamp');
+      setToastMessage('Please provide a valid observation date and time.');
+      setToastVisible(true);
+      return;
+    }
+    const cleanInstrument = instrumentSpec.trim().slice(0, 128);
+    const cleanNotes = fieldNotes.trim();
+    if (cleanNotes.length > 2000) {
+      setToastIsError(true);
+      setToastTitle('Notes Too Long');
+      setToastMessage('Field notes must not exceed 2,000 characters.');
       setToastVisible(true);
       return;
     }
@@ -170,15 +205,15 @@ export default function SubmitReading() {
           user_id: user.id,
           temperature_c: parseFloat(tempInC.toFixed(1)),
           humidity_percent: parseFloat(humidity),
-          surface_temp_c: surfaceTemp ? parseFloat(surfaceTemp) : null,
+          surface_temp_c: parsedSurface,
           heat_index_c: parseFloat(heatIndex),
-          latitude: parseFloat(latitude),
-          longitude: parseFloat(longitude),
+          latitude: parsedLat,
+          longitude: parsedLon,
           station_id: selectedStation.id,
           substrate: selectedSubstrate.name,
-          instrument_spec: instrumentSpec,
-          notes: fieldNotes.trim() || null,
-          recorded_at: new Date(timestamp).toISOString(),
+          instrument_spec: cleanInstrument || null,
+          notes: cleanNotes || null,
+          recorded_at: parsedDate.toISOString(),
           status: 'pending',
         };
 
@@ -200,10 +235,9 @@ export default function SubmitReading() {
         setToastVisible(true);
       }
     } catch (err) {
-      console.error('[HeatShield Submit] Database insertion error:', err);
       setToastIsError(true);
       setToastTitle('Submission Failed');
-      setToastMessage(err.message || 'Could not record reading to Supabase database. Please try again.');
+      setToastMessage(sanitizeDatabaseError(err, 'Could not record reading to Supabase database. Please verify your inputs and try again.'));
       setToastVisible(true);
     } finally {
       setIsSubmitting(false);
@@ -235,7 +269,7 @@ export default function SubmitReading() {
     instrument: instrumentSpec,
     submitter_user_id: user ? user.id : 'guest_researcher',
     submission_mode: user && isConfigured ? 'supabase_live' : 'sandbox_demo',
-    checksum: "sha256-d41d8cd98f00b204e9800998ecf8427e"
+    integrity_status: 'pending_server_validation'
   }, null, 2);
 
   const handleCopyJson = () => {
@@ -246,7 +280,7 @@ export default function SubmitReading() {
 
   return (
     <div className="flex flex-col w-full pb-24 bg-[#fafafc] dark:bg-[#101114] text-[#1d1d1f] dark:text-[#f5f5f7]">
-      
+
       {/* Top Breadcrumb & Metadata Header */}
       <section className="w-full px-6 pt-12 pb-8 border-b border-black/[0.04] dark:border-white/10">
         <div className="max-w-[1340px] mx-auto space-y-6">
@@ -305,11 +339,11 @@ export default function SubmitReading() {
       {/* 2-Column Split: Form (Left) & Live Observer Panel (Right) */}
       <div className="max-w-[1340px] mx-auto px-6 pt-10 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          
+
           {/* Form (8 Cols) */}
           <div className="lg:col-span-8 space-y-6">
             <form onSubmit={handleFormSubmit} className="space-y-6" id="readingForm">
-              
+
               {/* SECTION 1: Atmospheric Metrics */}
               <div className="rounded-[28px] bg-white dark:bg-[#191b20] p-8 shadow-[0_2px_16px_rgba(0,0,0,0.04)] dark:shadow-none space-y-6 border border-black/[0.06] dark:border-white/10">
                 <div className="flex items-center justify-between pb-3 border-b border-black/[0.04] dark:border-white/10">
@@ -330,7 +364,7 @@ export default function SubmitReading() {
                       <span className="font-mono text-[#0071e3]">UNIT: °{tempUnit}</span>
                     </div>
                     <div className="relative flex rounded-[12px] bg-[#f5f5f7] dark:bg-[#22252b] border border-transparent dark:border-white/10 focus-within:border-black/20 dark:focus-within:border-[#2997ff] focus-within:bg-white dark:focus-within:bg-[#22252b] transition-all">
-                      <input 
+                      <input
                         id="airTempInput"
                         type="number"
                         step="0.1"
@@ -340,7 +374,7 @@ export default function SubmitReading() {
                         className="w-full bg-transparent px-4 py-2.5 text-[15px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] focus:outline-none tabular-nums"
                       />
                       <div className="flex items-center pr-2">
-                        <button 
+                        <button
                           type="button"
                           onClick={toggleTempUnit}
                           className="px-2.5 py-1 rounded-[8px] bg-white dark:bg-[#191b20] text-[#1d1d1f] dark:text-[#f5f5f7] font-mono text-[12px] hover:bg-[#f5f5f7] dark:hover:bg-[#2e323b] transition-colors shadow-xs font-semibold border border-black/5 dark:border-white/10"
@@ -361,7 +395,7 @@ export default function SubmitReading() {
                       <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] tabular-nums">{humidity}%</span>
                     </div>
                     <div className="flex items-center pt-2">
-                      <input 
+                      <input
                         id="humiditySlider"
                         type="range"
                         min="10"
@@ -383,7 +417,7 @@ export default function SubmitReading() {
                       <span className="font-mono text-[11px] text-[#86868b] dark:text-[#a5a9b4]">INFRARED / °C</span>
                     </div>
                     <div className="relative flex rounded-[12px] bg-[#f5f5f7] dark:bg-[#22252b] border border-transparent dark:border-white/10 focus-within:border-black/20 dark:focus-within:border-[#2997ff] focus-within:bg-white dark:focus-within:bg-[#22252b] transition-all">
-                      <input 
+                      <input
                         id="surfaceTempInput"
                         type="number"
                         step="0.1"
@@ -400,7 +434,7 @@ export default function SubmitReading() {
                     <label className="text-[12px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]" htmlFor="solarIrradiance">
                       Solar Irradiance Flux
                     </label>
-                    <select 
+                    <select
                       id="solarIrradiance"
                       value={solarFlux}
                       onChange={(e) => setSolarFlux(e.target.value)}
@@ -432,7 +466,7 @@ export default function SubmitReading() {
                     <label className="text-[12px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]" htmlFor="timestampInput">
                       Observation Timestamp (IST)
                     </label>
-                    <input 
+                    <input
                       id="timestampInput"
                       type="datetime-local"
                       value={timestamp}
@@ -446,7 +480,7 @@ export default function SubmitReading() {
                     <label className="text-[12px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]" htmlFor="stationSelect">
                       Simulation Station / Ward
                     </label>
-                    <select 
+                    <select
                       id="stationSelect"
                       value={selectedStation.id}
                       onChange={handleStationChange}
@@ -463,7 +497,7 @@ export default function SubmitReading() {
                     <label className="text-[12px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]" htmlFor="latitudeInput">
                       Latitude (°N)
                     </label>
-                    <input 
+                    <input
                       id="latitudeInput"
                       type="number"
                       step="0.0001"
@@ -477,7 +511,7 @@ export default function SubmitReading() {
                     <label className="text-[12px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]" htmlFor="longitudeInput">
                       Longitude (°E)
                     </label>
-                    <input 
+                    <input
                       id="longitudeInput"
                       type="number"
                       step="0.0001"
@@ -518,7 +552,7 @@ export default function SubmitReading() {
                     <label className="text-[12px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]" htmlFor="sourceType">
                       Telemetry Source Category
                     </label>
-                    <select 
+                    <select
                       id="sourceType"
                       value={sourceType}
                       onChange={(e) => setSourceType(e.target.value)}
@@ -537,7 +571,7 @@ export default function SubmitReading() {
                     <label className="text-[12px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]" htmlFor="instrumentSpec">
                       Instrument Specification / Model
                     </label>
-                    <input 
+                    <input
                       id="instrumentSpec"
                       type="text"
                       value={instrumentSpec}
@@ -569,11 +603,10 @@ export default function SubmitReading() {
                           key={sub.name}
                           type="button"
                           onClick={() => setSelectedSubstrate(sub)}
-                          className={`p-3 text-left rounded-[14px] transition-all flex flex-col justify-between border ${
-                            isSelected 
-                              ? 'bg-[#0071e3] text-white font-semibold border-[#0071e3] shadow-xs' 
+                          className={`p-3 text-left rounded-[14px] transition-all flex flex-col justify-between border ${isSelected
+                              ? 'bg-[#0071e3] text-white font-semibold border-[#0071e3] shadow-xs'
                               : 'bg-[#f5f5f7] dark:bg-[#22252b] text-[#1d1d1f] dark:text-[#f5f5f7] hover:bg-[#e8e8ed] dark:hover:bg-[#2e323b] border-transparent dark:border-white/10'
-                          }`}
+                            }`}
                         >
                           <span className="text-[13px]">{sub.name}</span>
                           <span className={`font-mono text-[10px] mt-1 ${isSelected ? 'text-white/80' : 'text-[#86868b] dark:text-[#a5a9b4]'}`}>
@@ -589,7 +622,7 @@ export default function SubmitReading() {
                   <label className="text-[12px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]" htmlFor="fieldNotes">
                     Field Microclimate Observations &amp; Mitigation Notes
                   </label>
-                  <textarea 
+                  <textarea
                     id="fieldNotes"
                     rows={3}
                     value={fieldNotes}
@@ -603,7 +636,7 @@ export default function SubmitReading() {
               {/* Action Buttons Strip */}
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                 <div className="flex items-center gap-3">
-                  <button 
+                  <button
                     type="submit"
                     disabled={isSubmitting}
                     className="inline-flex items-center gap-2 px-8 h-12 rounded-[980px] bg-[#0071e3] hover:bg-[#0077ed] text-white text-[14px] font-medium transition-all shadow-[0_2px_8px_rgba(0,113,227,0.25)] active:scale-[0.98] disabled:opacity-60"
@@ -622,7 +655,7 @@ export default function SubmitReading() {
                       </>
                     )}
                   </button>
-                  <button 
+                  <button
                     type="button"
                     onClick={handleReset}
                     className="inline-flex items-center gap-1.5 px-5 h-12 rounded-[980px] bg-[#f5f5f7] dark:bg-[#22252b] hover:bg-[#e8e8ed] dark:hover:bg-[#2e323b] text-[#1d1d1f] dark:text-[#f5f5f7] border border-black/5 dark:border-white/10 text-[13px] font-medium transition-colors"
@@ -639,14 +672,12 @@ export default function SubmitReading() {
 
               {/* Feedback Toast */}
               {toastVisible && (
-                <div className={`rounded-[20px] p-5 shadow-lg transition-all duration-300 ${
-                  toastIsError ? 'bg-[#dc2626] text-white' : 'bg-[#1d1d1f] text-white'
-                }`}>
+                <div className={`rounded-[20px] p-5 shadow-lg transition-all duration-300 ${toastIsError ? 'bg-[#dc2626] text-white' : 'bg-[#1d1d1f] text-white'
+                  }`}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-[980px] flex items-center justify-center font-bold text-[14px] ${
-                        toastIsError ? 'bg-white text-[#dc2626]' : 'bg-[#059669] text-white'
-                      }`}>
+                      <div className={`w-8 h-8 rounded-[980px] flex items-center justify-center font-bold text-[14px] ${toastIsError ? 'bg-white text-[#dc2626]' : 'bg-[#059669] text-white'
+                        }`}>
                         {toastIsError ? '!' : '✓'}
                       </div>
                       <div>
@@ -666,7 +697,7 @@ export default function SubmitReading() {
           {/* Right Observer Panel (4 Cols) */}
           <div className="lg:col-span-4 sticky top-[72px] space-y-6">
             <div className="rounded-[28px] bg-white dark:bg-[#191b20] p-6 shadow-[0_2px_16px_rgba(0,0,0,0.04)] dark:shadow-none space-y-5 border border-black/[0.06] dark:border-white/10">
-              
+
               {/* Header */}
               <div className="flex items-center justify-between pb-3 border-b border-black/[0.04] dark:border-white/10">
                 <div className="flex items-center gap-1.5">
@@ -679,9 +710,8 @@ export default function SubmitReading() {
               </div>
 
               {/* Risk Tier Badge */}
-              <div className={`p-5 rounded-[20px] transition-colors duration-300 ${
-                isExtreme ? 'bg-[#dc2626]/10 text-[#dc2626]' : isHigh ? 'bg-[#ea580c]/10 text-[#ea580c]' : 'bg-[#059669]/10 text-[#059669]'
-              }`}>
+              <div className={`p-5 rounded-[20px] transition-colors duration-300 ${isExtreme ? 'bg-[#dc2626]/10 text-[#dc2626]' : isHigh ? 'bg-[#ea580c]/10 text-[#ea580c]' : 'bg-[#059669]/10 text-[#059669]'
+                }`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[11px] font-semibold uppercase tracking-wider">{riskTitle}</span>
                   <span className="font-mono text-[11px] font-bold">HI: {heatIndex}°C</span>
@@ -704,7 +734,7 @@ export default function SubmitReading() {
                 </div>
                 <div className="pt-2">
                   <div className="h-2 w-full rounded-[980px] bg-black/10 dark:bg-white/10 overflow-hidden relative">
-                    <div 
+                    <div
                       className={`h-full transition-all duration-300 ${isExtreme ? 'bg-[#dc2626]' : isHigh ? 'bg-[#ea580c]' : 'bg-[#059669]'}`}
                       style={{ width: `${Math.min(Math.max((anomalyNum + 2) / 7 * 100, 10), 98)}%` }}
                     ></div>
@@ -749,7 +779,7 @@ export default function SubmitReading() {
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868b] dark:text-[#a5a9b4]">Telemetry Payload</span>
-                  <button 
+                  <button
                     type="button"
                     onClick={handleCopyJson}
                     className="font-mono text-[11px] text-[#0071e3] hover:underline flex items-center gap-1 font-medium"

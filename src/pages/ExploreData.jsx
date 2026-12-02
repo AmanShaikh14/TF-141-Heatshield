@@ -30,7 +30,7 @@ const RISK_LABELS = ['Low', 'Moderate', 'High', 'Very High'];
 
 function csvCell(value) {
   const text = String(value ?? '');
-  const safeText = typeof value === 'string' && /^[\s]*[=+\-@]/.test(text)
+  const safeText = typeof value === 'string' && (/^[\t\r\n\s]*[=+\-@|]/.test(text) || /^[\t\r|]/.test(text))
     ? `'${text}`
     : text;
   return `"${safeText.replaceAll('"', '""')}"`;

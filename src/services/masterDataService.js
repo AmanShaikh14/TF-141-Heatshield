@@ -241,7 +241,7 @@ export async function fetchMasterExploreRecords({
           };
         }
 
-        const escapedSearch = normalizedSearch.replace(/[%_]/g, '\\$&');
+        const escapedSearch = normalizedSearch.replace(/[\\%_]/g, '\\$&');
         query = query.ilike(searchColumn, `${escapedSearch}%`);
       }
 

@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { sanitizeInternalRedirect } from '../utils/authRedirect';
+import { mapAuthError } from '../utils/authErrors';
 
 export default function Login() {
   const { signIn, user, isConfigured } = useAuth();
@@ -11,37 +13,52 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
 
-  const redirectPath = location.state?.from?.pathname || '/profile';
+  const redirectPath = sanitizeInternalRedirect(location.state?.from?.pathname, '/profile');
 
-  // If already logged in, redirect away
+  useEffect(() => {
+    if (user) {
+      navigate(redirectPath, { replace: true });
+    }
+  }, [user, navigate, redirectPath]);
+
   if (user) {
-    navigate(redirectPath, { replace: true });
     return null;
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setErrorMsg('');
 
-    if (!email || !password) {
+    const now = Date.now();
+    if (cooldownUntil > now) {
+      const waitSec = Math.ceil((cooldownUntil - now) / 1000);
+      setErrorMsg(`Too many failed attempts. Please wait ${waitSec}s before trying again.`);
+      return;
+    }
+
+    if (!email.trim() || !password) {
       setErrorMsg('Please enter both your institutional email and password.');
       return;
     }
 
     setLoading(true);
     try {
-      await signIn({ email, password });
+      await signIn({ email: email.trim(), password });
+      setFailedAttempts(0);
+      setCooldownUntil(0);
       navigate(redirectPath, { replace: true });
     } catch (err) {
-      console.error('[HeatShield Login] Error:', err);
-      if (err.message?.includes('Invalid login credentials')) {
-        setErrorMsg('Invalid email or password. Please verify your credentials or reset your password.');
-      } else if (err.message?.includes('Email not confirmed')) {
-        setErrorMsg('Your email address has not been confirmed. Please check your inbox for the verification link.');
-      } else {
-        setErrorMsg(err.message || 'Unable to sign in. Please verify your network connection.');
+      const nextAttempts = failedAttempts + 1;
+      setFailedAttempts(nextAttempts);
+      if (nextAttempts >= 5) {
+        const delayMs = Math.min(60000, 5000 * Math.pow(2, nextAttempts - 5));
+        setCooldownUntil(Date.now() + delayMs);
       }
+      setErrorMsg(mapAuthError(err));
     } finally {
       setLoading(false);
     }

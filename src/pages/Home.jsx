@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchDatasetMetadata } from '../services/heatmapService';
 import IndianFlag from '../components/branding/IndianFlag';
+import TextRepel from '../components/ui/TextRepel';
 
 export default function Home() {
   const [metadata, setMetadata] = useState(null);
@@ -29,7 +30,15 @@ export default function Home() {
 
             {/* Main Headline */}
             <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] tracking-tight leading-[1.1] text-balance">
-              Understanding urban heat. Designing cooler cities.
+              Understanding urban heat.{' '}
+              <TextRepel
+                text="Designing cooler cities."
+                radius={85}
+                strength={11}
+                stiffness={220}
+                damping={20}
+                mass={0.35}
+              />
             </h1>
 
             {/* Subheading */}
@@ -439,7 +448,14 @@ export default function Home() {
               PLATFORM CAPABILITIES
             </span>
             <h2 className="text-2xl sm:text-3xl font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] tracking-tight mt-1">
-              Explore Research Capabilities
+              <TextRepel
+                text="Explore Research Capabilities"
+                radius={70}
+                strength={8}
+                stiffness={240}
+                damping={22}
+                mass={0.35}
+              />
             </h2>
           </div>
           <span className="font-mono text-[11px] text-[#86868b] dark:text-[#7a7f8d] hidden md:inline">

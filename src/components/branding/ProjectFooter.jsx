@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import IndianFlag from './IndianFlag';
+import TextRepel from '../ui/TextRepel';
 
 export default function ProjectFooter({ className = '' }) {
   return (
@@ -16,7 +17,14 @@ export default function ProjectFooter({ className = '' }) {
                 src="/branding/heatshield-icon.svg"
               />
               <span className="text-[17px] text-[#1d1d1f] dark:text-[#f5f5f7] font-semibold tracking-tight">
-                HeatShield
+                <TextRepel
+                  text="HeatShield"
+                  radius={55}
+                  strength={6}
+                  stiffness={260}
+                  damping={22}
+                  mass={0.3}
+                />
               </span>
             </div>
             <p className="text-[13px] text-[#6e6e73] dark:text-[#a5a9b4] leading-relaxed max-w-sm">

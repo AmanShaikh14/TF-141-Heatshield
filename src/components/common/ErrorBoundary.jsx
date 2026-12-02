@@ -42,7 +42,7 @@ export default class ErrorBoundary extends React.Component {
               </p>
             </div>
 
-            {this.state.error && (
+            {import.meta.env.DEV && this.state.error && (
               <div className="w-full bg-[#f5f5f7] dark:bg-[#22252b] p-3 rounded-xl border border-black/[0.08] dark:border-white/[0.08] text-left font-mono text-xs text-[#dc2626] dark:text-[#ef4444] overflow-x-auto max-h-36">
                 {this.state.error.toString()}
               </div>

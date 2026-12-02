@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import TeamMemberCards from '../components/team/TeamMemberCards';
+import TextRepel from '../components/ui/TextRepel';
 
 export default function Team() {
   const workstreams = [
@@ -268,7 +269,15 @@ export default function Team() {
 
           <div className="max-w-3xl space-y-3">
             <h1 className="text-[38px] md:text-[50px] font-semibold tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7] leading-[1.1]">
-              Meet the Team Behind HeatShield
+              Meet the Team Behind{' '}
+              <TextRepel
+                text="HeatShield"
+                radius={80}
+                strength={11}
+                stiffness={220}
+                damping={20}
+                mass={0.35}
+              />
             </h1>
             <p className="text-[17px] text-[#86868b] dark:text-[#a5a9b4] leading-relaxed">
               An interdisciplinary academic project combining full-stack development, database management, and data analytics to explore urban heat exposure and support informed cooling strategies for Solapur, Maharashtra.
@@ -549,7 +558,15 @@ export default function Team() {
                 EXPLORE THE PLATFORM
               </span>
               <h2 className="text-[30px] md:text-[38px] font-semibold text-white tracking-[-0.025em] leading-tight">
-                One Team. One Platform. A Clearer View of Urban Heat.
+                One Team. One Platform.{' '}
+                <TextRepel
+                  text="A Clearer View of Urban Heat."
+                  radius={80}
+                  strength={10}
+                  stiffness={230}
+                  damping={21}
+                  mass={0.35}
+                />
               </h2>
               <p className="text-[15px] text-[#86868b] dark:text-[#a5a9b4] leading-relaxed">
                 HeatShield brings together software engineering, data management, and analytical thinking to explore urban heat patterns and communicate possible cooling strategies.

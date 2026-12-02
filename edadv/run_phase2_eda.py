@@ -11,6 +11,7 @@ import math
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -19,6 +20,10 @@ import matplotlib.dates as mdates
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from edadv.dataset_utils import resolve_master_csv
 AUDIT_PATH = ROOT / "edadv" / "outputs" / "dataset_audit.json"
 NUMERIC_CORE = [
     "air_temperature_c", "max_air_temperature_c", "min_air_temperature_c",
@@ -158,9 +163,7 @@ def main():
 
     require(AUDIT_PATH.is_file(), f"Phase 1 audit JSON is missing: {AUDIT_PATH}")
     audit = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
-    source = Path(args.csv) if args.csv else ROOT / audit["source"]["path"]
-    if not source.is_absolute():
-        source = (ROOT / source).resolve()
+    source = resolve_master_csv(args.csv or audit["source"]["path"], repo_root=ROOT)
     require(source.is_file(), f"Master CSV not found/readable: {source}")
     expected_sha = audit["source"].get("sha256")
     actual_sha = sha256_file(source)

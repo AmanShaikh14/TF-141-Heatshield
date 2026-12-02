@@ -62,9 +62,12 @@ You can apply the complete database schema and security policies using either th
 #### Option A: Via Dashboard SQL Editor (Recommended for Quick Setup)
 1. In the Supabase Dashboard, click **SQL Editor** on the left navigation bar.
 2. Click **New query**.
-3. Open the migration file: [`supabase/migrations/20261020000001_heatshield_backend.sql`](file:///f:/MIT%20VishwaPrayag%20University/3%20-%20Semester/FSD%20-%20DBMS%20-%20EDADV%20Combined%20Project%20-%20TF-141/supabase/migrations/20261020000001_heatshield_backend.sql).
-4. Copy the entire file content, paste it into the SQL Editor, and click **Run**.
-5. Verify the output displays `Success. No rows returned`.
+3. Run all migration files in `supabase/migrations/` in chronological order:
+   1. [`20261020000001_heatshield_backend.sql`](file:///f:/MIT%20VishwaPrayag%20University/3%20-%20Semester/FSD%20-%20DBMS%20-%20EDADV%20Combined%20Project%20-%20TF-141/supabase/migrations/20261020000001_heatshield_backend.sql)
+   2. [`20261020000002_heatshield_master.sql`](file:///f:/MIT%20VishwaPrayag%20University/3%20-%20Semester/FSD%20-%20DBMS%20-%20EDADV%20Combined%20Project%20-%20TF-141/supabase/migrations/20261020000002_heatshield_master.sql)
+   3. [`20261028000001_profiles_limit_self_writable_columns.sql`](file:///f:/MIT%20VishwaPrayag%20University/3%20-%20Semester/FSD%20-%20DBMS%20-%20EDADV%20Combined%20Project%20-%20TF-141/supabase/migrations/20261028000001_profiles_limit_self_writable_columns.sql)
+   4. [`20261201000001_security_hardening.sql`](file:///f:/MIT%20VishwaPrayag%20University/3%20-%20Semester/FSD%20-%20DBMS%20-%20EDADV%20Combined%20Project%20-%20TF-141/supabase/migrations/20261201000001_security_hardening.sql)
+4. Verify each migration outputs success before running the next.
 
 #### Option B: Via Supabase CLI
 ```bash
