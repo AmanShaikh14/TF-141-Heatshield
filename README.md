@@ -19,7 +19,7 @@
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%20%7C%20Supabase%20%7C%20MySQL-green.svg)](#database-design--supabase-cloud-architecture)
 [![Data Status](https://img.shields.io/badge/Dataset-Synthetic%20Simulation%20(150k)-yellow.svg)](#dataset-and-data-integrity-disclosure)
 [![Design System](https://img.shields.io/badge/Design%20System-Apple--Inspired%20Minimalism-0071e3.svg)](#design-system-and-uiux-architecture)
-[![Build](https://img.shields.io/badge/Build-Vite%205.4%20%7C%20React%2018.3-646CFF.svg)](#technology-stack)
+[![Build](https://img.shields.io/badge/Build-Vite%207.3%20%7C%20React%2018.3-646CFF.svg)](#technology-stack)
 [![Deployment](https://img.shields.io/badge/Deploy-Netlify%20%7C%20Vercel%20%7C%20Render-black.svg)](#netlify-deployment)
 
 ---
@@ -31,9 +31,10 @@
 The project combines an **Apple-inspired minimalist scientific design system** with a high-performance **Leaflet GIS mapping engine**, real-time **Supabase Cloud PostgreSQL** telemetry, and a **150,000-record biophysical simulation repository**.
 
 ### Repository Deployment Highlights
-- **Production Frontend**: Built with React 18, Vite 5, Tailwind CSS, Leaflet 2D GIS, Recharts, Framer Motion, and Three.js (`@react-three/fiber`). Validated cleanly via `npm run build` (`0` exit code, code-split vendor chunks).
-- **Apple-Inspired Design Language & Global Theme**: Unified Light, Dark, and System theme support (`ThemeContext.jsx`, `ThemeToggle.jsx`) across all 16 route entries (15 unique views) adhering to Human Interface Guidelines (HIG) principles, with refined Hero CTAs, Team Member Cards, and Navbar/Mobile Drawer accessibility and transitions. (See [Design System Documentation](docs/design-research/apple-inspired-design-system.md)).
-- **Cloud Database & Auth**: Supabase PostgreSQL backend with Row Level Security (RLS), email/password authentication, user profiles/settings, user-submitted readings, saved analyses, contact messages, and a public read-only master relation.
+- **Production Frontend**: Built with React 18, Vite 7, React Router v7, Tailwind CSS, Leaflet 2D GIS, Recharts, Framer Motion, and Three.js (`@react-three/fiber`). Validated cleanly via `npm run build` (`0` exit code, code-split vendor chunks) and `npm audit --audit-level=high` (`0` vulnerabilities).
+- **Apple-Inspired Design Language & Motion Craft**: Unified Light, Dark, and System theme support (`ThemeContext.jsx`, `ThemeToggle.jsx`, external CSP-safe `/theme-init.js`) across all 16 route entries (15 unique views) adhering to Human Interface Guidelines (HIG) principles. Includes `MagneticNav` dock links, `HoverTransition` team cards, and selective [`TextRepel`](src/components/ui/TextRepel.jsx) typography (`@componentry/text-repel` JSX port with desktop fine-pointer & `prefers-reduced-motion` gating and `.sr-only` accessibility). (See [Design System Documentation](docs/design-research/apple-inspired-design-system.md)).
+- **Security, Privacy & Production Hardening**: PKCE auth flow, strong password enforcement, progressive login cooldowns, 60-minute inactivity timeout, verified-email route & database guards (`/submit-reading`), CSV formula-injection neutralization, strict `script-src 'self'` CSP headers across Netlify/Vercel/Render, and privacy export/purge controls (`SECURITY_AUDIT/`, `SECURITY_AND_PRODUCTION/`).
+- **Cloud Database & Edge Functions**: Supabase PostgreSQL backend with 4 ordered SQL migrations, Row Level Security (RLS), column-level privilege grants, server-side rate-limit triggers, `security_audit_logs`, and Edge Functions (`submit-contact`, `delete-account`).
 - **GIS Mapping Engine**: Interactive Leaflet map rendering 100 synthetic station summaries with metric switching, filters, popups, and OpenStreetMap tiles.
 - **Academic DBMS & EDADV Suites**: Complete SC2110 BCNF/3NF MySQL package (`DBMS Presentation/`) and reproducible Python EDA + inferential statistics pipeline (`edadv/`, `Phase 1 - EDADV Presentation/`).
 - **High-Throughput Ingestion Pipelines**: Production-grade Node.js streaming parser (`csv-parse`, ~$140,000$ rows/sec validation) and Python batch upsert tools.
@@ -127,9 +128,9 @@ flowchart TD
         E --> F["Tables: profiles, heat_readings,<br/>user_settings, heatshield_master"]
     end
 
-    subgraph Client_Layer ["Frontend Application (React 18 + Vite 5)"]
+    subgraph Client_Layer ["Frontend Application (React 18 + Vite 7)"]
         E <-->|"PostgREST API / RLS / Auth"| G["Data Access Layer<br/>(masterDataService, supabaseClient)"]
-        G --> H["Apple-Inspired UI Shell<br/>(Navbar, Sidebar, PageLayout, Footer)"]
+        G --> H["Apple-Inspired UI Shell<br/>(Navbar, MagneticNav, TextRepel, Footer)"]
         H --> I["Leaflet 2D GIS Engine<br/>(100 Stations, Popups, Risk Ramps)"]
         H --> J["Interactive Recharts Analytics<br/>(Diurnal Curves, Zone Boxplots)"]
         H --> K["Data Explorer Ledger<br/>(Server Pagination, Filters, CSV Export)"]
@@ -146,19 +147,26 @@ TF-141-Heatshield/
 ├── README.md                                          # Comprehensive project documentation (this file)
 ├── AUDIT_REPORT.md                                    # Initial October 2026 repository audit report
 ├── LATEST_PROJECT_REPORT.md                           # Updated December 2026 integrated project status report
-├── index.html                                         # Single-page application HTML5 entry point (with anti-flash theme boot)
+├── index.html                                         # Single-page application HTML5 entry point (links external /theme-init.js)
 ├── package.json                                       # Project metadata, dependencies, and npm scripts
 ├── postcss.config.js                                  # PostCSS configuration with Tailwind and Autoprefixer
 ├── tailwind.config.js                                 # Apple-inspired design tokens, typography, radii & colors
-├── vite.config.js                                     # Vite 5 configuration with manual vendor chunk optimizer
-├── netlify.toml                                       # Netlify build, SPA redirect & security/cache headers
-├── vercel.json                                        # Vercel deployment rewrite rules for SPA client routing
-├── render.yaml                                        # Render blueprint configuration with security headers
+├── vite.config.js                                     # Vite 7 configuration with manual vendor chunk optimizer
+├── netlify.toml                                       # Netlify build, SPA redirect & strict CSP/security/cache headers
+├── vercel.json                                        # Vercel deployment rewrite rules & strict CSP/security headers
+├── render.yaml                                        # Render blueprint configuration with strict CSP/security headers
 ├── .env.example                                       # Public environment variable template
 ├── .gitignore                                         # Production git ignore specification
 │
+├── public/                                            # Static public assets copied verbatim into dist/
+│   ├── _redirects                                     # Netlify SPA fallback rule
+│   └── theme-init.js                                  # CSP-safe external anti-flash theme initialization script
+│
 ├── .github/workflows/
 │   └── frontend-ci.yml                                # GitHub Actions CI running npm ci & npm run build
+│
+├── SECURITY_AUDIT/                                    # Initial codebase security audit & OWASP assessment reports
+├── SECURITY_AND_PRODUCTION/                           # Hardening guide, privacy policy draft, incident/backup & verification docs
 │
 ├── docs/                                              # Engineering specifications and research documents
 │   ├── MASTER_DATASET_IMPORT_GUIDE.md                 # 150k dataset schema mapping and batch import guide
@@ -172,13 +180,17 @@ TF-141-Heatshield/
 │   ├── import_master_dataset.py                       # Python streaming batch CSV importer
 │   └── generate_dashboard_data.py                     # Generates precomputed regional analytical aggregates
 │
-├── supabase/                                          # Supabase database configuration and migrations
-│   ├── config.toml                                    # Local Supabase CLI configuration
+├── supabase/                                          # Supabase database configuration, Edge Functions & migrations
+│   ├── config.toml                                    # Local Supabase CLI & auth/MFA/rate-limit configuration
 │   ├── seed.sql                                       # Local development test seeds
+│   ├── functions/
+│   │   ├── delete-account/index.ts                    # Edge Function for verified user & auth.users account deletion
+│   │   └── submit-contact/index.ts                    # Edge Function for hardened contact submission & optional Turnstile check
 │   └── migrations/
 │       ├── 20261020000001_heatshield_backend.sql      # Profiles, user_settings, heat_readings, saved_analyses, contact_messages + RLS
 │       ├── 20261020000002_heatshield_master.sql       # heatshield_master 57-column schema, indexes & SELECT grants
-│       └── 20261028000001_profiles_limit_self_writable_columns.sql  # Additive column-level privilege hardening for profiles
+│       ├── 20261028000001_profiles_limit_self_writable_columns.sql  # Additive column-level privilege hardening for profiles
+│       └── 20261201000001_security_hardening.sql      # search_path pinning, column grants, rate limits, verified-email guard & RPCs
 │
 ├── Banner & Logo/                                     # Visual brand assets (Git tracked)
 │   ├── India's Flag.png                               # National emblem flag icon
@@ -213,45 +225,53 @@ TF-141-Heatshield/
 │
 ├── src/                                               # Frontend application source code
 │   ├── main.jsx                                       # React DOM application mount point
-│   ├── App.jsx                                        # React Router v6 routing table (16 route entries / 15 unique views)
+│   ├── App.jsx                                        # React Router v7 routing table (16 route entries / 15 unique views)
 │   ├── index.css                                      # Semantic Light/Dark tokens, Hero CTA, Team Card & Navbar/Drawer styles
+│   ├── lib/
+│   │   └── utils.js                                   # Conditional class-name helper (cn) using clsx & tailwind-merge
 │   │
 │   ├── pages/                                         # Application page views
-│   │   ├── Home.jsx                                   # Research overview, Hero CTAs, mission statement & key stats
+│   │   ├── Home.jsx                                   # Research overview, Hero CTAs, TextRepel headline, mission statement & stats
 │   │   ├── Dashboard.jsx                              # Analytics dashboard: Recharts diurnal curves & zone comparisons
 │   │   ├── IndiaHeatMap.jsx                           # Interactive Leaflet GIS microclimate map
-│   │   ├── ExploreData.jsx                            # 150k record tabular explorer with server pagination & filters
+│   │   ├── ExploreData.jsx                            # 150k record tabular explorer with server pagination, filters & safe CSV export
 │   │   ├── Methodology.jsx                            # Scientific formulas, UHI equations, 3D archive bookshelf & citation
 │   │   ├── SystemArchitecture.jsx                     # Interactive Framer Motion circuit-board architecture explorer
 │   │   ├── Team.jsx                                   # Team TF-141 profiles, work distribution & institutional credit
-│   │   ├── Contact.jsx                                # Academic inquiry, institutional location & feedback form
-│   │   ├── SubmitReading.jsx                          # In-situ community heat observation submission form
-│   │   ├── Login.jsx                                  # Supabase user authentication login view
-│   │   ├── Register.jsx                               # Researcher account registration with affiliation
+│   │   ├── Contact.jsx                                # Academic inquiry form with honeypot, Edge Function / fallback & cooldown
+│   │   ├── SubmitReading.jsx                          # Verified-user in-situ community heat observation submission form
+│   │   ├── Login.jsx                                  # Supabase PKCE login view with progressive client cooldown
+│   │   ├── Register.jsx                               # Researcher account registration with strong password validation
 │   │   ├── ForgotPassword.jsx                         # Email password reset request view
-│   │   ├── ResetPassword.jsx                          # Secure password update view
-│   │   ├── AuthCallback.jsx                           # OAuth and magic link token exchange handler
-│   │   └── Profile.jsx                                # Researcher profile details, badges & user preferences (`/profile`, `/settings`)
+│   │   ├── ResetPassword.jsx                          # Recovery-session-gated password update view
+│   │   ├── AuthCallback.jsx                           # PKCE / OAuth token exchange & safe redirect handler
+│   │   └── Profile.jsx                                # Researcher profile, session revocation, export & account deletion (`/profile`, `/settings`)
 │   │
 │   ├── components/                                    # Modular UI component library
-│   │   ├── auth/                                      # ProtectedRoute auth guard
-│   │   ├── layout/                                    # Navbar, MagneticNav, Sidebar (mobile drawer), PageLayout shell
-│   │   ├── branding/                                  # ProjectFooter, ProjectBanner, ProjectLogo, IndianFlag, TeamSection
+│   │   ├── auth/                                      # ProtectedRoute guard (supports requireVerifiedEmail)
+│   │   ├── layout/                                    # Navbar, MagneticNav, Sidebar (mobile drawer), PageLayout (#main-content skip link)
+│   │   ├── branding/                                  # ProjectFooter (TextRepel signature), ProjectBanner, ProjectLogo, IndianFlag, TeamSection
 │   │   ├── common/                                    # StatCard, ThemeToggle, ErrorBoundary, Loading/Empty/Error states
+│   │   ├── ui/                                        # TextRepel (@componentry/text-repel JSX port with reduced-motion & pointer gating)
 │   │   ├── edadv/                                     # EDADVResearchSection embedded statistical charts & tables
 │   │   ├── sections/                                  # CircuitBoard (architecture) & 3D NewsletterBookshelf
-│   │   ├── submitReading/                             # Modular telemetry reading form & confirmation dialog
+│   │   ├── submitReading/                             # Modular telemetry reading form (local Leaflet markers) & confirmation dialog
 │   │   ├── team/                                      # TeamMemberCards, TeamMemberCard, HoverTransition & teamData.js
 │   │   └── map/                                       # Leaflet GIS components (HeatShieldMap, Markers, Popup, Legend, Controls)
 │   │
 │   ├── context/                                       # Global React Context providers
-│   │   ├── AuthContext.jsx                            # Supabase authentication session & user profile state
+│   │   ├── AuthContext.jsx                            # PKCE session state, 60-min idle timeout, global sign-out, privacy export/purge
 │   │   └── ThemeContext.jsx                           # Light / Dark / System theme state synchronized with localStorage
 │   │
 │   ├── services/                                      # Data access layer & API services
-│   │   ├── masterDataService.js                       # PostgREST query builder, pagination & filter service
+│   │   ├── masterDataService.js                       # PostgREST query builder, pagination, ILIKE escaping & filter service
 │   │   ├── heatmapService.js                          # GeoJSON telemetry and station microclimate service
-│   │   └── supabaseClient.js                          # Supabase singleton client with env validation
+│   │   └── supabaseClient.js                          # Supabase PKCE singleton client with env validation
+│   │
+│   ├── utils/                                         # Shared domain & security helper utilities
+│   │   ├── authErrors.js                              # Strong password policy, cooldown & sanitized error mappers
+│   │   ├── authRedirect.js                            # Safe internal redirect sanitizer blocking open-redirect patterns
+│   │   └── temperatureColors.js                       # Shared thermal color ramp & classification helpers
 │   │
 │   └── data/                                          # Bundled offline dataset fixtures & validated summaries
 │       ├── edadvSummary.json                          # Validated EDADV research summary exported from master CSV
@@ -274,7 +294,7 @@ TF-141-Heatshield/
 The routes declared in [`src/App.jsx`](src/App.jsx) are organized into Public Research, Analytical Explorer, Protected Telemetry, and Authentication workflows. Protected routes continue to use the existing auth guard; unknown paths redirect to the home route.
 
 ### 1. Research Overview (`/`)
-- **Editorial Hero**: Apple-style typography highlighting Solapur's urban heat challenges and platform capabilities.
+- **Editorial Hero**: Apple-style typography highlighting Solapur's urban heat challenges, featuring subtle interactive [`TextRepel`](src/components/ui/TextRepel.jsx) spring physics on `"Designing cooler cities."` and `"Explore Research Capabilities"` (automatically static on touch devices and when `prefers-reduced-motion: reduce` is enabled).
 - **Telemetry Metric Strip**: Key statistical summaries ($34.3^\circ\text{C}$ Mean Air Temp, $55.4^\circ\text{C}$ Peak LST, $100$ Active Stations, $150,000$ Observation Records).
 - **Recent Telemetry Stream**: Real-time simulation stream displaying localized monitoring node observations and anomalies.
 - **Academic Mission Callout**: Clear statement of academic purpose and simulation boundaries.
@@ -313,21 +333,21 @@ The routes declared in [`src/App.jsx`](src/App.jsx) are organized into Public Re
 
 ### 8. Contact & Collaboration (`/contact`)
 - **Inquiry Channels**: Dedicated academic research and municipal collaboration contact points.
-- **Form Validation**: Interactive feedback form with client-side field validation and confirmation states.
+- **Abuse & Spam Protection**: Client validation, invisible honeypot, submission cooldown, optional `submit-contact` Edge Function (Turnstile support), and PostgreSQL deduplication/rate-limit triggers.
 - **Institutional Location**: Physical address and department details at MIT-VPU, Solapur.
 
 ### 9. Submit In-Situ Reading (`/submit-reading`)
-- **Community Telemetry Input**: Form allowing authorized contributors to submit localized microclimate observations.
-- **Boundary Validation**: Real-time validation verifying thermodynamic bounds and coordinate boundaries.
-- **Supabase Cloud Submission**: Direct insert into `public.heat_readings` with user ID attribution.
+- **Verified Contributor Gate**: Protected by `<ProtectedRoute requireVerifiedEmail>` and a PostgreSQL `email_confirmed_at` trigger guard (`20` readings/user/hour cap).
+- **Boundary Validation**: Real-time validation verifying thermodynamic bounds (`heat_index_c` `-20.0` to `120.0`), coordinate boundaries, and bundled local Leaflet marker assets.
+- **Supabase Cloud Submission**: Direct insert into `public.heat_readings` with user ID attribution and server-controlled default `status`.
 
-### 10. Authentication & Researcher Profile Suite
-- **Login (`/login`)**: Secure Supabase email/password authentication and Google OAuth provider support.
-- **Register (`/register`)**: Account creation with student/researcher affiliation and password strength validation.
+### 10. Authentication, Privacy & Researcher Profile Suite
+- **Login (`/login`)**: Supabase PKCE authentication with Google OAuth support and progressive exponential client cooldowns (`5s` up to `60s`) after failed attempts.
+- **Register (`/register`)**: Account creation with student/researcher affiliation, strong password enforcement (`8–128` chars, upper/lower/digit checks), and non-enumerating feedback.
 - **Forgot Password (`/forgot-password`)**: Automated password reset request via email magic link.
-- **Reset Password (`/reset-password`)**: Secure recovery token verification and password update form.
-- **Auth Callback (`/auth/callback`)**: Dedicated route for OAuth token exchange and session confirmation.
-- **Researcher Profile (`/profile`, `/settings`)**: User profile management, role badges, contribution counts, and Light/Dark/System UI preferences.
+- **Reset Password (`/reset-password`)**: Requires an active `PASSWORD_RECOVERY` session state and revokes all active sessions globally on completion.
+- **Auth Callback (`/auth/callback`)**: PKCE / OAuth token exchange handler using `sanitizeInternalRedirect()` to block open redirects.
+- **Researcher Profile (`/profile`, `/settings`)**: Profile and UI preference management alongside `60`-minute inactivity auto-signout, **Sign Out All Devices** (`global`), **Export Account Data** (`export_my_account_data` RPC), and **Delete Account** (`delete-account` Edge Function / `purge_my_account_data` RPC).
 
 ---
 
@@ -402,8 +422,15 @@ The live Supabase cloud database is managed via SQL migrations located in [`supa
     * `idx_heatshield_master_lst` on `(lst_celsius)`
     * `idx_heatshield_master_coords` on `(latitude, longitude)`
   * **Access Control**: Public `SELECT` granted to `anon` and `authenticated` roles for read-only query access from the client frontend; `INSERT`, `UPDATE`, and `DELETE` strictly restricted to `service_role`.
-* **Migration 3: Profile Column-Level Hardening (Prepared)** ([`20261028000001_profiles_limit_self_writable_columns.sql`](supabase/migrations/20261028000001_profiles_limit_self_writable_columns.sql))
-  * Revokes table-level `INSERT`/`UPDATE` on `public.profiles` from `authenticated` and restricts self-writable columns to `(id, full_name, avatar_url, affiliation)`. *(Verify linked project ref before applying through Supabase migrations.)*
+* **Migration 3: Profile Column-Level Hardening** ([`20261028000001_profiles_limit_self_writable_columns.sql`](supabase/migrations/20261028000001_profiles_limit_self_writable_columns.sql))
+  * Revokes table-level `INSERT`/`UPDATE` on `public.profiles` from `authenticated` and restricts self-writable columns to `(id, full_name, avatar_url, affiliation)`.
+* **Migration 4: Production Security & Privacy Hardening** ([`20261201000001_security_hardening.sql`](supabase/migrations/20261201000001_security_hardening.sql))
+  * Pins `SET search_path = ''` on all `SECURITY DEFINER` triggers/functions and validates HTTPS `avatar_url` values.
+  * Locks server-owned columns (`created_at`, `updated_at`, `profiles.role`, `heat_readings.status`) via column-level grants and adds bounds/size `CHECK` constraints (`user_settings.preferences` $\le 32\text{ KB}$, `heat_index_c` $-20^\circ\text{C}$ to $120^\circ\text{C}$, text length caps).
+  * Enforces server-side rate-limit and verified-email triggers (`enforce_heat_readings_guard`, `enforce_saved_analyses_guard`, `enforce_contact_messages_guard`), adds `security_audit_logs`, and exposes self-service `export_my_account_data` and `purge_my_account_data` RPCs.
+* **Supabase Edge Functions** ([`supabase/functions/`](supabase/functions/))
+  * [`submit-contact`](supabase/functions/submit-contact/index.ts): Hardened contact intake with optional Cloudflare Turnstile verification.
+  * [`delete-account`](supabase/functions/delete-account/index.ts): Full user record and `auth.users` removal endpoint.
 
 ### 3. Schema DDL Reference Scripts
 * **PostgreSQL / Supabase 3NF DDL**: [`Datasets/database/heatshield_schema_postgres.sql`](Datasets/database/heatshield_schema_postgres.sql)
@@ -526,10 +553,10 @@ The platform leverages modern, industry-standard technologies across every tier:
 
 ### Frontend Architecture
 - **React 18.3** — Declarative component architecture with concurrent rendering and custom hooks.
-- **Vite 5.4** — Fast frontend build tool with Rollup manual vendor chunk optimization (`vendor-framework`, `vendor-maps`, `vendor-charts`, `vendor-supabase`, `vendor-three`).
-- **React Router DOM v6** — Single-page application client routing with deep-link support and auth redirects.
+- **Vite 7.3** — Fast frontend build tool with Rollup manual vendor chunk optimization (`vendor-framework`, `vendor-maps`, `vendor-charts`, `vendor-supabase`, `vendor-three`).
+- **React Router DOM v7** — Single-page application client routing with deep-link support and verified-email auth redirects.
 - **Tailwind CSS v3.4** — Utility-first styling configured with Apple HIG design tokens, custom font stacks, Light/Dark class mode, and responsive breakpoints.
-- **Framer Motion 14.14** — Interactive circuit-board animations on `/system-architecture`.
+- **Framer Motion 14.14** — Interactive circuit-board animations on `/system-architecture` and selective `@componentry/text-repel` pointer-physics typography (`src/components/ui/TextRepel.jsx`) with automatic reduced-motion and touch-device fallback.
 - **Three.js 0.187 & `@react-three/fiber` 8.18** — Interactive 3D research archive shelf on `/methodology`.
 - **Leaflet 1.9 & React-Leaflet 4.2** — 2D geospatial GIS engine rendering customized CartoDB and OSM tiles with CircleMarkers.
 - **Recharts 2.12** — Responsive SVG charting library for diurnal curves, zone comparisons, and trendlines.
@@ -557,7 +584,7 @@ The platform leverages modern, industry-standard technologies across every tier:
 ## Setup and Local Development Guide
 
 ### 1. Prerequisites
-- **Node.js 24.x** and `npm 9+` recommended for matching the Netlify build runtime (the package declares Node.js `>=18`).
+- **Node.js `>=20.19.0`** (`24.x` recommended to match `netlify.toml`) and `npm 9+`.
 - **Git** installed.
 - **Python 3.9+** (optional, required only for running Python ingestion scripts or generating charts).
 
@@ -697,7 +724,7 @@ The repository includes a [`render.yaml`](render.yaml) blueprint:
    - Publish Directory: `./dist`
    - SPA rewrite rule (`/*` $\rightarrow$ `/index.html`)
    - Caching headers (`Cache-Control: public, max-age=31536000, immutable` for `/assets/*`)
-   - Security headers (`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`)
+   - Security headers (`Strict-Transport-Security`, `Content-Security-Policy` with `script-src 'self'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`)
 3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Render Environment Settings.
 
 ---
@@ -712,18 +739,18 @@ The repository includes a [`render.yaml`](render.yaml) blueprint:
 
 ### Phase 2: Supabase Cloud & Core Application (Completed)
 - [x] Supabase PostgreSQL migrations deployed with Row Level Security (RLS) policies.
-- [x] React 18 + Vite 5 single-page application scaffolded with vendor chunk code-splitting.
+- [x] React 18 + Vite 7 single-page application scaffolded with vendor chunk code-splitting.
 - [x] Interactive Leaflet GIS mapping engine implemented with 100 Solapur stations and risk layers.
 - [x] Data Explorer implemented with server-side pagination, filters, drawer inspector, and CSV export.
 - [x] Analytics Dashboard implemented with diurnal progression curves and 9-zone comparisons.
 - [x] 10 publication-quality analytical visualization figures rendered (300 DPI).
 
-### Phase 3: Design System Modernization, Auth & UI Polish (Completed)
+### Phase 3: Design System Modernization, Security Hardening & UI Craft (Completed)
 - [x] Apple-inspired minimalist scientific design system reverse-engineered and documented.
-- [x] Unified Light, Dark, and System theme tokens implemented (`ThemeContext.jsx`, `ThemeToggle.jsx`, FOUT-prevention boot script).
+- [x] Unified Light, Dark, and System theme tokens implemented (`ThemeContext.jsx`, `ThemeToggle.jsx`, CSP-safe `/theme-init.js`).
 - [x] Interactive System Architecture (`/system-architecture` via Framer Motion) and 3D Research Archive Shelf (`/methodology` via Three.js) added across all 16 route entries (15 unique views).
-- [x] Frontend UI refinement phases completed: Hero CTA buttons (`Home.jsx`), Team Member Cards (`Team.jsx`, `TeamMemberCard.jsx`), and Navbar/Mobile Drawer transitions & keyboard accessibility (`Navbar.jsx`, `Sidebar.jsx`).
-- [x] Complete Supabase authentication suite integrated (Login, Register, Forgot Password, Reset Password, Callback, Profile).
+- [x] Frontend UI refinement completed: Hero CTAs (`Home.jsx`), `HoverTransition` Team Cards (`Team.jsx`), `MagneticNav` dock links (`Navbar.jsx`), and selective `@componentry/text-repel` typography (`TextRepel.jsx`) with reduced-motion and touch fallbacks.
+- [x] Complete Supabase PKCE authentication, privacy controls (`export_my_account_data`, `purge_my_account_data`, `delete-account` Edge Function), database security migration (`20261201000001_security_hardening.sql`), and strict CSP/security headers completed ([`SECURITY_AND_PRODUCTION/`](SECURITY_AND_PRODUCTION/)).
 - [x] EDADV inferential statistics & remediation (`edadv/`), Phase 1 EDADV presentation, and SC2110 DBMS presentation package (`DBMS Presentation/`) finalized.
 - [x] Team leadership formally assigned (`Bhavin Shankur` — Team Leader & Project Lead) and documented in [`LATEST_PROJECT_REPORT.md`](LATEST_PROJECT_REPORT.md).
 
