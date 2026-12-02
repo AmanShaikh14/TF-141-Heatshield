@@ -12,6 +12,10 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from edadv.dataset_utils import resolve_master_csv
 TABLES = [
     "descriptive_statistics.csv", "categorical_summary.csv", "categorical_frequencies.csv",
     "iqr_outlier_screen.csv", "grouped_descriptive_statistics.csv", "station_aggregates.csv",
@@ -36,9 +40,7 @@ def sha256(path: Path) -> str:
 
 
 def main() -> None:
-    source = ROOT / "Heat Shield Master Dataset(2).csv"
-    if not source.is_file():
-        raise SystemExit(f"Master CSV missing: {source}")
+    source = resolve_master_csv(repo_root=ROOT)
     with tempfile.TemporaryDirectory(prefix="heatshield_phase3_rebuild_") as temporary:
         isolated = Path(temporary)
         isolated_edadv = isolated / "edadv"
@@ -46,9 +48,10 @@ def main() -> None:
         (isolated_edadv / "reports").mkdir()
         (isolated_edadv / "figures").mkdir()
         shutil.copy2(source, isolated / source.name)
+        shutil.copy2(ROOT / "edadv" / "dataset_utils.py", isolated_edadv / "dataset_utils.py")
         shutil.copy2(ROOT / "edadv" / "outputs" / "dataset_audit.json", isolated_edadv / "outputs" / "dataset_audit.json")
         shutil.copy2(ROOT / "edadv" / "run_phase2_eda.py", isolated_edadv / "run_phase2_eda.py")
-        run = subprocess.run([sys.executable, str(isolated_edadv / "run_phase2_eda.py")],
+        run = subprocess.run([sys.executable, str(isolated_edadv / "run_phase2_eda.py"), "--csv", source.name],
                              cwd=isolated, capture_output=True, text=True)
         if run.returncode:
             print(run.stdout[-4000:])

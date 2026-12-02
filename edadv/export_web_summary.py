@@ -5,8 +5,13 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from edadv.dataset_utils import resolve_master_csv
 OUT = ROOT / "edadv" / "outputs"
 DEST = ROOT / "src" / "data" / "edadvSummary.json"
 
@@ -35,9 +40,10 @@ def main() -> None:
         raise SystemExit("Phase 3 validation must pass before frontend export.")
     if not summary.get("all_synthetic") or summary.get("row_count") != 150000:
         raise SystemExit("Unexpected source shape or provenance; refusing export.")
-    source_path = ROOT / summary["source"]["path"]
-    if not source_path.is_file():
-        raise SystemExit(f"Master CSV not found: {summary['source']['path']}")
+    try:
+        source_path = resolve_master_csv(summary["source"]["path"], repo_root=ROOT)
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from exc
     actual_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
     validated_hash = validation.get("source", {}).get("sha256")
     if actual_hash != summary.get("source_sha256") or actual_hash != validated_hash:
