@@ -31,13 +31,14 @@
 The project combines an **Apple-inspired minimalist scientific design system** with a high-performance **Leaflet GIS mapping engine**, real-time **Supabase Cloud PostgreSQL** telemetry, and a **150,000-record biophysical simulation repository**.
 
 ### Repository Deployment Highlights
-- **Production Frontend**: Built with React 18, Vite 5, Tailwind CSS, Leaflet 2D GIS, and Recharts. Validated cleanly via `npm run build` (`0` exit code, tree-shaken vendor chunks).
-- **Apple-Inspired Design Language**: Complete UI redesign across all 14 routes adhering to Human Interface Guidelines (HIG) principles: quiet elegance, SF Pro typographic hierarchy, `#0071e3` Apple System Blue accents, generous whitespace, and scientific data density. (See [Design System Documentation](docs/design-research/apple-inspired-design-system.md)).
-- **Cloud Database & Auth**: Supabase PostgreSQL backend with Row Level Security (RLS), email/password authentication, user profiles/settings, user-submitted readings, saved analyses, and a public read-only master relation.
+- **Production Frontend**: Built with React 18, Vite 5, Tailwind CSS, Leaflet 2D GIS, Recharts, Framer Motion, and Three.js (`@react-three/fiber`). Validated cleanly via `npm run build` (`0` exit code, code-split vendor chunks).
+- **Apple-Inspired Design Language & Global Theme**: Unified Light, Dark, and System theme support (`ThemeContext.jsx`, `ThemeToggle.jsx`) across all 16 route entries (15 unique views) adhering to Human Interface Guidelines (HIG) principles, with refined Hero CTAs, Team Member Cards, and Navbar/Mobile Drawer accessibility and transitions. (See [Design System Documentation](docs/design-research/apple-inspired-design-system.md)).
+- **Cloud Database & Auth**: Supabase PostgreSQL backend with Row Level Security (RLS), email/password authentication, user profiles/settings, user-submitted readings, saved analyses, contact messages, and a public read-only master relation.
 - **GIS Mapping Engine**: Interactive Leaflet map rendering 100 synthetic station summaries with metric switching, filters, popups, and OpenStreetMap tiles.
+- **Academic DBMS & EDADV Suites**: Complete SC2110 BCNF/3NF MySQL package (`DBMS Presentation/`) and reproducible Python EDA + inferential statistics pipeline (`edadv/`, `Phase 1 - EDADV Presentation/`).
 - **High-Throughput Ingestion Pipelines**: Production-grade Node.js streaming parser (`csv-parse`, ~$140,000$ rows/sec validation) and Python batch upsert tools.
 - **Honest Unavailable States**: Research summaries remain available from the bundled validated JSON; failed Supabase/API requests are not presented as live measurements.
-- **Static Hosting**: Netlify, Vercel, and Render deployment configurations are maintained separately for the React/Vite single-page application.
+- **Static Hosting & CI**: Netlify (`netlify.toml`), Vercel (`vercel.json`), and Render (`render.yaml`) deployment configurations, plus GitHub Actions CI ([`frontend-ci.yml`](.github/workflows/frontend-ci.yml)).
 
 ---
 
@@ -143,18 +144,26 @@ flowchart TD
 ```
 TF-141-Heatshield/
 ├── README.md                                          # Comprehensive project documentation (this file)
-├── index.html                                         # Single-page application HTML5 entry point
+├── AUDIT_REPORT.md                                    # Initial October 2026 repository audit report
+├── LATEST_PROJECT_REPORT.md                           # Updated December 2026 integrated project status report
+├── index.html                                         # Single-page application HTML5 entry point (with anti-flash theme boot)
 ├── package.json                                       # Project metadata, dependencies, and npm scripts
 ├── postcss.config.js                                  # PostCSS configuration with Tailwind and Autoprefixer
 ├── tailwind.config.js                                 # Apple-inspired design tokens, typography, radii & colors
 ├── vite.config.js                                     # Vite 5 configuration with manual vendor chunk optimizer
+├── netlify.toml                                       # Netlify build, SPA redirect & security/cache headers
 ├── vercel.json                                        # Vercel deployment rewrite rules for SPA client routing
 ├── render.yaml                                        # Render blueprint configuration with security headers
 ├── .env.example                                       # Public environment variable template
 ├── .gitignore                                         # Production git ignore specification
 │
+├── .github/workflows/
+│   └── frontend-ci.yml                                # GitHub Actions CI running npm ci & npm run build
+│
 ├── docs/                                              # Engineering specifications and research documents
 │   ├── MASTER_DATASET_IMPORT_GUIDE.md                 # 150k dataset schema mapping and batch import guide
+│   ├── RENDER_DEPLOYMENT.md                           # Render deployment instructions
+│   ├── SUPABASE_SETUP.md                              # Supabase setup guide
 │   └── design-research/
 │       └── apple-inspired-design-system.md            # Apple website design system reverse-engineering report
 │
@@ -167,8 +176,9 @@ TF-141-Heatshield/
 │   ├── config.toml                                    # Local Supabase CLI configuration
 │   ├── seed.sql                                       # Local development test seeds
 │   └── migrations/
-│       ├── 20261020000001_heatshield_backend.sql      # Profiles, heat_readings, user_settings, RLS policies
-│       └── 20261020000002_heatshield_master.sql       # heatshield_master 57-column schema, indexes & SELECT grants
+│       ├── 20261020000001_heatshield_backend.sql      # Profiles, user_settings, heat_readings, saved_analyses, contact_messages + RLS
+│       ├── 20261020000002_heatshield_master.sql       # heatshield_master 57-column schema, indexes & SELECT grants
+│       └── 20261028000001_profiles_limit_self_writable_columns.sql  # Additive column-level privilege hardening for profiles
 │
 ├── Banner & Logo/                                     # Visual brand assets (Git tracked)
 │   ├── India's Flag.png                               # National emblem flag icon
@@ -179,25 +189,40 @@ TF-141-Heatshield/
 │
 ├── Website Design Files/                              # Research wireframes and reference screenshots (Git tracked)
 │
+├── DBMS Presentation/                                 # SC2110 DBMS academic package (BCNF schema, 28 SQL queries, PPTX)
+│   ├── schema.sql, data.sql, queries.sql, verification.sql
+│   ├── normalization.md, functional_dependencies.md, data_dictionary.md, viva_preparation.md
+│   ├── dataset/                                       # 6 BCNF-normalized CSV tables (locations, land_cover, weather, surface, assessments, interventions)
+│   ├── diagrams/                                      # ER & relational schema diagrams (.mmd, .png, .pdf)
+│   ├── scripts/                                       # Python normalization, validation, MySQL import & PPTX scripts
+│   └── presentation/HeatShield DBMS Presentation.pptx
+│
 ├── Phase 1 - EDADV Presentation/                      # EDADV Phase 1 exploratory data analysis & presentation artifacts
 │   ├── EDADV Assignment 3.ipynb                       # Jupyter notebook reproducing EDADV Assignment 3 (Questions 1–25)
 │   ├── EDADV.py                                       # Python script: dataset exploration, cleaning, statistics & EDA insights
-│   ├── Heat Shield Master Dataset.csv                 # Raw synthetic master dataset input to the EDADV analysis
 │   ├── heatshield_clean.csv                           # Cleaned dataset exported by EDADV.py
 │   ├── HeatShield_EDADV_Assignment3_Final.csv         # Final processed dataset with derived analytical columns
 │   └── HeatShield - EDADV Presentation.pptx           # Slide deck presenting EDADV findings for academic submission
 │
+├── edadv/                                             # Reproducible EDADV Phases 2–4 analytics, inference & QA suite
+│   ├── audit_dataset.py, run_phase2_eda.py, statistical_inference.py, validate_phase3.py, export_web_summary.py
+│   ├── notebooks/heatshield_eda.ipynb                 # 21-section validated Jupyter notebook
+│   ├── figures/ & figures_phase3/                     # 14 core 300 DPI figures + 2 annotated Phase 3 figures
+│   ├── outputs/                                       # Descriptive stats, correlations, ANOVA/OLS JSON & CSV exports
+│   └── reports/                                       # EDA, statistical inference, readiness, theme & viva reports
+│
 ├── src/                                               # Frontend application source code
 │   ├── main.jsx                                       # React DOM application mount point
-│   ├── App.jsx                                        # React Router v6 routing table (14 active routes)
-│   ├── index.css                                      # Apple typographic rules, scrollbar & Leaflet styles
+│   ├── App.jsx                                        # React Router v6 routing table (16 route entries / 15 unique views)
+│   ├── index.css                                      # Semantic Light/Dark tokens, Hero CTA, Team Card & Navbar/Drawer styles
 │   │
 │   ├── pages/                                         # Application page views
-│   │   ├── Home.jsx                                   # Research overview, mission statement & key stats
+│   │   ├── Home.jsx                                   # Research overview, Hero CTAs, mission statement & key stats
 │   │   ├── Dashboard.jsx                              # Analytics dashboard: Recharts diurnal curves & zone comparisons
 │   │   ├── IndiaHeatMap.jsx                           # Interactive Leaflet GIS microclimate map
 │   │   ├── ExploreData.jsx                            # 150k record tabular explorer with server pagination & filters
-│   │   ├── Methodology.jsx                            # Scientific formulas, UHI equations, citation & parameters
+│   │   ├── Methodology.jsx                            # Scientific formulas, UHI equations, 3D archive bookshelf & citation
+│   │   ├── SystemArchitecture.jsx                     # Interactive Framer Motion circuit-board architecture explorer
 │   │   ├── Team.jsx                                   # Team TF-141 profiles, work distribution & institutional credit
 │   │   ├── Contact.jsx                                # Academic inquiry, institutional location & feedback form
 │   │   ├── SubmitReading.jsx                          # In-situ community heat observation submission form
@@ -206,35 +231,37 @@ TF-141-Heatshield/
 │   │   ├── ForgotPassword.jsx                         # Email password reset request view
 │   │   ├── ResetPassword.jsx                          # Secure password update view
 │   │   ├── AuthCallback.jsx                           # OAuth and magic link token exchange handler
-│   │   └── Profile.jsx                                # Researcher profile details, badges & user preferences
+│   │   └── Profile.jsx                                # Researcher profile details, badges & user preferences (`/profile`, `/settings`)
 │   │
 │   ├── components/                                    # Modular UI component library
-│   │   ├── layout/                                    # Navbar, Sidebar, PageLayout shell
-│   │   ├── branding/                                  # ProjectFooter with academic disclosure
-│   │   ├── common/                                    # StatCard, LoadingState, EmptyState, ErrorState
-│   │   └── map/                                       # Leaflet GIS components
-│   │       ├── HeatShieldMap.jsx                      # Leaflet map container with CartoDB/OSM tiles
-│   │       ├── HeatMapMarkers.jsx                     # High-performance CircleMarker layers
-│   │       ├── HeatMapPopup.jsx                       # Academic telemetry popup with thermodynamic stats
-│   │       ├── HeatMapLegend.jsx                      # Thermal risk color ramps & threshold chips
-│   │       ├── HeatMapControls.jsx                    # Domain switcher (Solapur / National) & reset view
-│   │       └── HeatMapIntensityLayer.jsx              # Semi-transparent thermal risk overlay
+│   │   ├── auth/                                      # ProtectedRoute auth guard
+│   │   ├── layout/                                    # Navbar, MagneticNav, Sidebar (mobile drawer), PageLayout shell
+│   │   ├── branding/                                  # ProjectFooter, ProjectBanner, ProjectLogo, IndianFlag, TeamSection
+│   │   ├── common/                                    # StatCard, ThemeToggle, ErrorBoundary, Loading/Empty/Error states
+│   │   ├── edadv/                                     # EDADVResearchSection embedded statistical charts & tables
+│   │   ├── sections/                                  # CircuitBoard (architecture) & 3D NewsletterBookshelf
+│   │   ├── submitReading/                             # Modular telemetry reading form & confirmation dialog
+│   │   ├── team/                                      # TeamMemberCards, TeamMemberCard, HoverTransition & teamData.js
+│   │   └── map/                                       # Leaflet GIS components (HeatShieldMap, Markers, Popup, Legend, Controls)
 │   │
 │   ├── context/                                       # Global React Context providers
-│   │   └── AuthContext.jsx                            # Supabase authentication session & user profile state
+│   │   ├── AuthContext.jsx                            # Supabase authentication session & user profile state
+│   │   └── ThemeContext.jsx                           # Light / Dark / System theme state synchronized with localStorage
 │   │
 │   ├── services/                                      # Data access layer & API services
 │   │   ├── masterDataService.js                       # PostgREST query builder, pagination & filter service
 │   │   ├── heatmapService.js                          # GeoJSON telemetry and station microclimate service
 │   │   └── supabaseClient.js                          # Supabase singleton client with env validation
 │   │
-│   └── data/                                          # Bundled offline dataset fixtures
+│   └── data/                                          # Bundled offline dataset fixtures & validated summaries
+│       ├── edadvSummary.json                          # Validated EDADV research summary exported from master CSV
+│       ├── architectureData.js                        # Single source of truth for /system-architecture nodes & stack
 │       ├── solapurLocations.js                        # 100 Solapur microclimate station coordinates & specs
 │       ├── dashboardData.js                           # Precomputed monthly & zone aggregates from 150k rows
 │       └── indiaGridData.js                           # 54-station national thermal reanalysis grid
 │
 └── Datasets/                                          # Research dataset assets and analytical figures
-    ├── datasets/                                      # Master simulation tables (Git-tracked schemas/dictionaries)
+    ├── datasets/                                      # Master simulation tables, data dictionary & normalized CSVs
     ├── database/                                      # PostgreSQL and MySQL 3NF relational DDL scripts
     ├── charts/                                        # 10 publication-quality analytical figures (300 DPI)
     └── reports/                                       # Mathematical validation & statistical audit reports
@@ -272,30 +299,35 @@ The routes declared in [`src/App.jsx`](src/App.jsx) are organized into Public Re
 ### 5. Methodology & Simulation Specifications (`/methodology`)
 - **Thermodynamic Equations**: Documented mathematical formulations for Land Surface Temperature (LST), Urban Heat Island (UHI) intensity, and Shade Gap Index.
 - **Model Physics & Boundaries**: Repository provenance references WRF-Chem and ERA5-Land; those claims have not been independently verified. Results remain synthetic and descriptive.
+- **3D Research Archive Shelf**: Deferred-mount interactive Three.js / React Three Fiber bookshelf (`NewsletterBookshelf.jsx`) linking to key platform modules and research documents.
 - **Scholarly Citation**: Pre-formatted BibTeX citation block for academic attribution.
 
-### 6. Team & Work Distribution (`/team`)
-- **Team TF-141 Leadership & Profiles**: Featured Team Leader & Project Lead profile for **Bhavin Shankur** (`SCFU425014` — Backend Development & Database Management), alongside **Furqan Bagwan** (`SCFU425004` — Frontend Development) and **Aman Shaikh** (`SCFU425013` — EDA & Data Visualization).
+### 6. System Architecture (`/system-architecture`)
+- **Interactive Circuit-Board Diagram**: Framer Motion–animated architecture view ([`CircuitBoard.jsx`](src/components/sections/CircuitBoard.jsx)) grounded in [`architectureData.js`](src/data/architectureData.js), detailing the dataset, Python EDA pipeline, Supabase PostgreSQL database, PostgREST/GoTrue APIs, BaaS service layer, and React frontend.
+- **Node Inspection Panel**: Keyboard-accessible detail drawer displaying responsibilities, inputs/outputs, tech tags, and implementation status for each system layer.
+
+### 7. Team & Work Distribution (`/team`)
+- **Team TF-141 Leadership & Profiles**: Interactive `HoverTransition` member cards featuring Team Leader & Project Lead **Bhavin Shankur** (`SCFU425014` — Backend Development & Database Management), alongside **Furqan Bagwan** (`SCFU425004` — Frontend Development) and **Aman Shaikh** (`SCFU425013` — EDA & Data Visualization), plus modular workstream cards.
 - **5-Stage Pipeline Diagram**: End-to-end data flow visualization from raw simulation to cooling policy decisions.
 - **Academic Provenance Notice**: Institutional affiliation card for MIT Vishwaprayag University.
 
-### 7. Contact & Collaboration (`/contact`)
+### 8. Contact & Collaboration (`/contact`)
 - **Inquiry Channels**: Dedicated academic research and municipal collaboration contact points.
 - **Form Validation**: Interactive feedback form with client-side field validation and confirmation states.
 - **Institutional Location**: Physical address and department details at MIT-VPU, Solapur.
 
-### 8. Submit In-Situ Reading (`/submit-reading`)
+### 9. Submit In-Situ Reading (`/submit-reading`)
 - **Community Telemetry Input**: Form allowing authorized contributors to submit localized microclimate observations.
 - **Boundary Validation**: Real-time validation verifying thermodynamic bounds and coordinate boundaries.
 - **Supabase Cloud Submission**: Direct insert into `public.heat_readings` with user ID attribution.
 
-### 9. Authentication & Researcher Profile Suite
+### 10. Authentication & Researcher Profile Suite
 - **Login (`/login`)**: Secure Supabase email/password authentication and Google OAuth provider support.
 - **Register (`/register`)**: Account creation with student/researcher affiliation and password strength validation.
 - **Forgot Password (`/forgot-password`)**: Automated password reset request via email magic link.
 - **Reset Password (`/reset-password`)**: Secure recovery token verification and password update form.
 - **Auth Callback (`/auth/callback`)**: Dedicated route for OAuth token exchange and session confirmation.
-- **Researcher Profile (`/profile`)**: User profile management, role badges, contribution counts, and UI preferences.
+- **Researcher Profile (`/profile`, `/settings`)**: User profile management, role badges, contribution counts, and Light/Dark/System UI preferences.
 
 ---
 
@@ -355,9 +387,11 @@ The live Supabase cloud database is managed via SQL migrations located in [`supa
 
 * **Migration 1: Core User & Community Telemetry** ([`20261020000001_heatshield_backend.sql`](supabase/migrations/20261020000001_heatshield_backend.sql))
   * `public.profiles`: User profile extensions linked to `auth.users` with cascading triggers.
-  * `public.heat_readings`: In-situ community temperature and microclimate submissions.
   * `public.user_settings`: User theme, telemetry preferences, and regional notification tolerances.
-  * **Security**: Row Level Security (RLS) policies guaranteeing users can only modify their own profiles and readings.
+  * `public.heat_readings`: In-situ community temperature and microclimate submissions (`pending` default status).
+  * `public.saved_analyses`: Saved Data Explorer query presets with JSONB filter payloads.
+  * `public.contact_messages`: Academic/collaboration inquiry inbox (insert-only for `anon`/`authenticated`).
+  * **Security**: Row Level Security (RLS) policies guaranteeing users can only access/modify their own profiles, settings, readings, and saved analyses.
 * **Migration 2: Master Observation Repository** ([`20261020000002_heatshield_master.sql`](supabase/migrations/20261020000002_heatshield_master.sql))
   * `public.heatshield_master`: Consolidated 57-column observation table storing the complete 150,000-record Solapur dataset.
   * **Primary Key**: `record_id` (`BIGINT`) with unique constraint.
@@ -368,11 +402,17 @@ The live Supabase cloud database is managed via SQL migrations located in [`supa
     * `idx_heatshield_master_lst` on `(lst_celsius)`
     * `idx_heatshield_master_coords` on `(latitude, longitude)`
   * **Access Control**: Public `SELECT` granted to `anon` and `authenticated` roles for read-only query access from the client frontend; `INSERT`, `UPDATE`, and `DELETE` strictly restricted to `service_role`.
+* **Migration 3: Profile Column-Level Hardening (Prepared)** ([`20261028000001_profiles_limit_self_writable_columns.sql`](supabase/migrations/20261028000001_profiles_limit_self_writable_columns.sql))
+  * Revokes table-level `INSERT`/`UPDATE` on `public.profiles` from `authenticated` and restricts self-writable columns to `(id, full_name, avatar_url, affiliation)`. *(Verify linked project ref before applying through Supabase migrations.)*
 
 ### 3. Schema DDL Reference Scripts
 * **PostgreSQL / Supabase 3NF DDL**: [`Datasets/database/heatshield_schema_postgres.sql`](Datasets/database/heatshield_schema_postgres.sql)
 * **MySQL 8.0+ 3NF DDL**: [`Datasets/database/heatshield_schema_mysql.sql`](Datasets/database/heatshield_schema_mysql.sql)
 * **Unified Reference Schema**: [`Datasets/database/Heat Shield Database Schema.sql`](Datasets/database/Heat%20Shield%20Database%20Schema.sql)
+
+### 4. SC2110 DBMS Presentation Package ([`DBMS Presentation/`](DBMS%20Presentation/))
+* **6-Table BCNF/3NF MySQL Implementation**: [`schema.sql`](DBMS%20Presentation/schema.sql), [`data.sql`](DBMS%20Presentation/data.sql), [`queries.sql`](DBMS%20Presentation/queries.sql) (28 categorized queries across 8 groups including CTEs and window functions), and [`verification.sql`](DBMS%20Presentation/verification.sql) (24 post-import integrity checks).
+* **Formal Theory & Diagrams**: Step-by-step normalization proofs ([`normalization.md`](DBMS%20Presentation/normalization.md)), functional dependencies ([`functional_dependencies.md`](DBMS%20Presentation/functional_dependencies.md)), 74-column dictionary ([`data_dictionary.md`](DBMS%20Presentation/data_dictionary.md)), ER & relational diagrams (`DBMS Presentation/diagrams/`), and [`HeatShield DBMS Presentation.pptx`](DBMS%20Presentation/presentation/HeatShield%20DBMS%20Presentation.pptx).
 
 ---
 
@@ -430,7 +470,7 @@ Phase 1 of the project covers the **Exploratory Data Analysis & Data Visualizati
 |---|---|
 | [`EDADV Assignment 3.ipynb`](Phase%201%20-%20EDADV%20Presentation/EDADV%20Assignment%203.ipynb) | Jupyter notebook reproducing the full EDADV Assignment 3 analysis (Questions 1–25). |
 | [`EDADV.py`](Phase%201%20-%20EDADV%20Presentation/EDADV.py) | Standalone Python script performing dataset exploration, data-quality assessment, cleaning, statistical analysis, and EDA insights on the Solapur master dataset. |
-| [`Heat Shield Master Dataset.csv`](Phase%201%20-%20EDADV%20Presentation/Heat%20Shield%20Master%20Dataset.csv) | Raw synthetic master dataset used as input to the EDADV analysis. |
+| [`Heat Shield Master Dataset.csv`](Datasets/datasets/Heat%20Shield%20Master%20Dataset.csv) | Raw synthetic master dataset (located in `Datasets/datasets/`) used as input to the EDADV analysis. |
 | [`heatshield_clean.csv`](Phase%201%20-%20EDADV%20Presentation/heatshield_clean.csv) | Cleaned dataset exported by `EDADV.py` after duplicate removal and missing-value imputation. |
 | [`HeatShield_EDADV_Assignment3_Final.csv`](Phase%201%20-%20EDADV%20Presentation/HeatShield_EDADV_Assignment3_Final.csv) | Final processed dataset with derived analytical columns exported by `EDADV.py`. |
 | [`HeatShield - EDADV Presentation.pptx`](Phase%201%20-%20EDADV%20Presentation/HeatShield%20-%20EDADV%20Presentation.pptx) | Slide deck presenting the EDADV findings for the academic submission. |
@@ -486,27 +526,31 @@ The platform leverages modern, industry-standard technologies across every tier:
 
 ### Frontend Architecture
 - **React 18.3** — Declarative component architecture with concurrent rendering and custom hooks.
-- **Vite 5.4** — Fast frontend build tool with Rollup manual vendor chunk optimization (`react-vendor`, `map-vendor`, `chart-vendor`, `supabase-vendor`, `icons-vendor`).
+- **Vite 5.4** — Fast frontend build tool with Rollup manual vendor chunk optimization (`vendor-framework`, `vendor-maps`, `vendor-charts`, `vendor-supabase`, `vendor-three`).
 - **React Router DOM v6** — Single-page application client routing with deep-link support and auth redirects.
-- **Tailwind CSS v3.4** — Utility-first styling configured with Apple HIG design tokens, custom font stacks, and responsive breakpoints.
+- **Tailwind CSS v3.4** — Utility-first styling configured with Apple HIG design tokens, custom font stacks, Light/Dark class mode, and responsive breakpoints.
+- **Framer Motion 14.14** — Interactive circuit-board animations on `/system-architecture`.
+- **Three.js 0.187 & `@react-three/fiber` 8.18** — Interactive 3D research archive shelf on `/methodology`.
 - **Leaflet 1.9 & React-Leaflet 4.2** — 2D geospatial GIS engine rendering customized CartoDB and OSM tiles with CircleMarkers.
-- **Recharts 2.15** — Responsive SVG charting library for diurnal curves, zone comparisons, and trendlines.
-- **Lucide React 0.475** — Consistent, minimal iconography.
+- **Recharts 2.12** — Responsive SVG charting library for diurnal curves, zone comparisons, and trendlines.
+- **Lucide React 0.378** — Consistent, minimal iconography.
 
 ### Cloud Database & Backend
 - **Supabase Cloud (PostgreSQL 15)** — Managed cloud database with Row Level Security (RLS) and real-time PostgREST APIs.
 - **Supabase Auth (GoTrue)** — Secure authentication with JWT tokens, OAuth, password reset links, and auto-generated profiles.
 - **Supabase Client SDK (`@supabase/supabase-js`)** — Client-side query builder with server pagination, filtering, and error handling.
 
-### Data Engineering & Ingestion
-- **Node.js 20+ & `csv-parse`** — Streaming, memory-efficient batch CSV importer with upserting and dry-run validation.
-- **Python 3.9+ (Pandas, NumPy)** — Simulation data generation, data cleaning, validation audits, and mathematical QA.
-- **Matplotlib & Seaborn** — Generation of 10 publication-grade 300 DPI analytical visualization figures.
-- **SQL (PostgreSQL & MySQL)** — Third Normal Form (3NF) relational schemas, spatial indexing, and benchmark queries.
+### Data Engineering, Analytics & Ingestion
+- **Node.js 20+ / 24.x & `csv-parse`** — Streaming, memory-efficient batch CSV importer with upserting and dry-run validation.
+- **Python 3.9+ (Pandas, NumPy, SciPy)** — Simulation data generation, data cleaning, validation audits, ANOVA/OLS inferential testing (`edadv/statistical_inference.py`), and mathematical QA.
+- **Matplotlib & Seaborn** — Generation of 10 figures in `Datasets/charts/` and 14 core figures (+ 2 Phase 3 annotated figures) in `edadv/figures/`.
+- **SQL (PostgreSQL & MySQL)** — Third Normal Form (3NF) and BCNF relational schemas, spatial indexing, and benchmark queries.
 
-### Deployment & Hosting
+### Deployment, Hosting & CI
+- **Netlify** — Production static SPA hosting with security/caching headers via [`netlify.toml`](netlify.toml) and [`public/_redirects`](public/_redirects).
 - **Vercel** — Production static SPA hosting with URL rewrite handling via [`vercel.json`](vercel.json).
 - **Render** — Static web service deployment configured via [`render.yaml`](render.yaml) with security and caching headers.
+- **GitHub Actions** — Automated frontend build checks on pushes and PRs via [`.github/workflows/frontend-ci.yml`](.github/workflows/frontend-ci.yml).
 
 ---
 
@@ -640,7 +684,7 @@ The repository includes a ready-to-use [`vercel.json`](vercel.json) that configu
 5. Add Environment Variables:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`
-6. Click **Deploy**. All 14 routes will resolve without 404 errors.
+6. Click **Deploy**. All client-side routes will resolve without 404 errors.
 
 ### Deploying to Render
 The repository includes a [`render.yaml`](render.yaml) blueprint:
@@ -671,12 +715,14 @@ The repository includes a [`render.yaml`](render.yaml) blueprint:
 - [x] Analytics Dashboard implemented with diurnal progression curves and 9-zone comparisons.
 - [x] 10 publication-quality analytical visualization figures rendered (300 DPI).
 
-### Phase 3: Design System Modernization & Auth Suite (Completed)
+### Phase 3: Design System Modernization, Auth & UI Polish (Completed)
 - [x] Apple-inspired minimalist scientific design system reverse-engineered and documented.
-- [x] Unified design tokens implemented (Canvas `#fafafc`, Surface `#ffffff`, Accent `#0071e3`, SF Pro typography).
-- [x] Complete redesign applied across all 14 routes with zero broken styles.
+- [x] Unified Light, Dark, and System theme tokens implemented (`ThemeContext.jsx`, `ThemeToggle.jsx`, FOUT-prevention boot script).
+- [x] Interactive System Architecture (`/system-architecture` via Framer Motion) and 3D Research Archive Shelf (`/methodology` via Three.js) added across all 16 route entries (15 unique views).
+- [x] Frontend UI refinement phases completed: Hero CTA buttons (`Home.jsx`), Team Member Cards (`Team.jsx`, `TeamMemberCard.jsx`), and Navbar/Mobile Drawer transitions & keyboard accessibility (`Navbar.jsx`, `Sidebar.jsx`).
 - [x] Complete Supabase authentication suite integrated (Login, Register, Forgot Password, Reset Password, Callback, Profile).
-- [x] Git ignore rules audited and updated for enterprise-grade repository hygiene.
+- [x] EDADV inferential statistics & remediation (`edadv/`), Phase 1 EDADV presentation, and SC2110 DBMS presentation package (`DBMS Presentation/`) finalized.
+- [x] Team leadership formally assigned (`Bhavin Shankur` — Team Leader & Project Lead) and documented in [`LATEST_PROJECT_REPORT.md`](LATEST_PROJECT_REPORT.md).
 
 ### Phase 4: Future Enhancements (Planned / Subsequent Milestones)
 - [ ] Dedicated Python Flask/FastAPI microclimate analytics microservice.
