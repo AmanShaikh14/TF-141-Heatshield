@@ -441,6 +441,51 @@
   }
 }
 
+/* Team Page Member & Workstream Cards */
+.team-member-card {
+  transition: transform 0.25s cubic-bezier(0.25, 0.1, 0.25, 1),
+              box-shadow 0.25s cubic-bezier(0.25, 0.1, 0.25, 1),
+              border-color 0.2s cubic-bezier(0.25, 0.1, 0.25, 1),
+              background-color 0.2s ease;
+}
+
+.team-member-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.dark .team-member-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.team-member-card--featured:hover {
+  border-color: rgba(0, 113, 227, 0.4);
+  box-shadow: 0 16px 38px rgba(0, 113, 227, 0.14), 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.dark .team-member-card--featured:hover {
+  border-color: rgba(41, 151, 255, 0.45);
+  box-shadow: 0 16px 38px rgba(41, 151, 255, 0.18), 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+.team-member-role-pill {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  letter-spacing: -0.005em;
+}
+
+.dark .team-member-role-pill {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-member-card:hover,
+  .team-member-card--featured:hover {
+    transform: none;
+  }
+}
+
 /* Apple Subdued Text / Chevron Link */
 .apple-link {
   font-size: 15px;
