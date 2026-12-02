@@ -1,0 +1,10 @@
+zone_type,record_count,avg_air_temp_c,min_air_temp_c,max_air_temp_c,std_air_temp_c
+Industrial,18000,35.19,21.68,46.81,5.57
+Commercial,21000,35.0,21.52,46.65,5.57
+Road,21000,34.88,21.42,46.52,5.57
+Open Land,6000,34.31,21.0,45.9,5.57
+Transport,9000,34.1,20.64,45.74,5.57
+Educational,12000,34.08,20.65,45.68,5.57
+Residential,42000,34.08,20.59,45.75,5.57
+Park,15000,32.88,19.41,44.53,5.57
+Waterbody,6000,32.6,19.35,44.12,5.57

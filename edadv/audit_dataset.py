@@ -12,6 +12,13 @@ import statistics
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
+import sys
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from edadv.dataset_utils import resolve_master_csv
 
 # Literal "None" is a documented category in cooling_infrastructure_type.
 MISSING_TOKENS = {"", "na", "n/a", "null", "nan"}
@@ -62,13 +69,14 @@ def quantile(sorted_values, fraction):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv_path", nargs="?", default="Heat Shield Master Dataset(2).csv")
+    parser.add_argument("csv_path", nargs="?", default=None, help="Path to master CSV (auto-resolved if omitted)")
     parser.add_argument("--output", default="edadv/outputs/dataset_audit.json")
     args = parser.parse_args()
 
-    source = Path(args.csv_path)
-    if not source.is_file():
-        raise SystemExit(f"CSV not found: {source}")
+    try:
+        source = resolve_master_csv(args.csv_path, repo_root=REPO_ROOT)
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from exc
 
     byte_hash = hashlib.sha256()
     with source.open("rb") as raw:

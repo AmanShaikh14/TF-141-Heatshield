@@ -47,20 +47,20 @@ export default function Home() {
             </p>
 
             {/* Pill Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
               <Link
                 to="/heat-map"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0071e3] hover:bg-[#0076df] dark:bg-[#2997ff] dark:hover:bg-[#58a6ff] active:scale-[0.98] text-white font-medium text-[15px] transition-all shadow-sm"
+                className="hero-cta-btn hero-cta-primary w-full sm:w-auto"
               >
                 <span>Explore Heat Map</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <span className="material-symbols-outlined text-[18px] hero-cta-icon" aria-hidden="true">arrow_forward</span>
               </Link>
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#f5f5f7] dark:bg-[#22252b] hover:bg-[#e8e8ed] dark:hover:bg-[#2e323b] text-[#1d1d1f] dark:text-[#f5f5f7] border border-black/[0.06] dark:border-white/[0.08] font-medium text-[15px] transition-all shadow-sm"
+                className="hero-cta-btn hero-cta-secondary w-full sm:w-auto"
               >
                 <span>Open Dashboard</span>
-                <span className="material-symbols-outlined text-[18px] text-[#6e6e73] dark:text-[#a5a9b4]">query_stats</span>
+                <span className="material-symbols-outlined text-[18px] hero-cta-icon hero-cta-secondary-icon" aria-hidden="true">query_stats</span>
               </Link>
             </div>
 

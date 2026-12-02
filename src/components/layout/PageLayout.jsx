@@ -16,7 +16,10 @@ export default function PageLayout({ children }) {
       </a>
 
       {/* Top Fixed Header */}
-      <Navbar onOpenMobileMenu={() => setMobileMenuOpen(true)} />
+      <Navbar
+        onOpenMobileMenu={() => setMobileMenuOpen(true)}
+        isMobileMenuOpen={mobileMenuOpen}
+      />
 
       {/* Slide-over Mobile Navigation Drawer */}
       <Sidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
